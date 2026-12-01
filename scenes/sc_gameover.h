@@ -2,7 +2,10 @@
 #define SC_GAMEOVER_H_INCLUDED
 
 void sc_gameover() {
-	const char* que_mal = "QUE MAL!\n\nARRIBA:REINTENTAR\nABAJO: INICIO";
+	const char* que_mal    = "QUE MAL!";
+	const char* puntuacion = "PUNTUACION:";
+	const char* m_puntuacion = "MEJOR PUNTUACION:";
+	const char* prompt 	   = "ARRIBA:REINTENTAR\nABAJO: INICIO";
 
 	text_spacingy = CELL_SIZE / 2;
 
@@ -14,7 +17,16 @@ void sc_gameover() {
 	#endif // DEBUG
 
 	render_clear();
-	text_render(0, 0, que_mal);
+	text_size = CELL_SIZE;
+	text_spacingx = CELL_SIZE;
+	text_render(WIN_WIDTH / 2 - (text_spacingx * (lstrlen(que_mal) + 1)) / 2, 0, que_mal);
+	text_size = CELL_SIZE / 2;
+	text_spacingx = CELL_SIZE / 3;
+	text_render(0, CELL_SIZE * 2, puntuacion);
+	number_render(0, CELL_SIZE * 3, SCORE_LENGTH, score);
+	text_render(0, CELL_SIZE * 4, m_puntuacion);
+	number_render(0, CELL_SIZE * 5, SCORE_LENGTH, hi_score);
+	text_render(0, CELL_SIZE * 7, prompt);
 	render();
 
 	while (gameon) {

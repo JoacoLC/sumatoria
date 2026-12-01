@@ -5,6 +5,7 @@ void sc_title() {
     music_play(MUSIC_SONG1_START);
     const char* title = "SUMATORIA";
     const char* prompt = "APRETA CUALQUIER TECLA";
+    const char* m_puntuacion = "MEJOR PUNTUACION:";
     const char* subtitle = "Un juego arcade\nde puzzles\npor Joaquin Labanda\n\nCC-BY-NC-SA 2026\n";
 
     text_spacingy = CELL_SIZE / 2;
@@ -32,7 +33,9 @@ void sc_title() {
         text_size     = CELL_SIZE / 2;
         text_spacingx = CELL_SIZE / 3;
         if (prompt_on) text_render(CELL_SIZE / 2, CELL_SIZE * 2.5, prompt);
-        text_render(0, CELL_SIZE * 4, subtitle);
+        text_render(0, CELL_SIZE * 4, m_puntuacion);
+        number_render(0, CELL_SIZE * 5, SCORE_LENGTH, hi_score);
+        text_render(0, CELL_SIZE * 7, subtitle);
         render();
     }
 }

@@ -49,16 +49,17 @@ void sc_game1p() {
         .operations_done = 0,
 
         .state = &piece_fall,
-
-        .score = 0,
         .on    = true
     };
+
+    score = 0;
 
     populate_playarea(game1p.playarea);
     timer_set(TIMER_P1PIECEFALL, game1p.fall_speed);
     piece_new(&game1p);
 
     while (game1p.on) {
+        hi_score_update();
         if (!gameon) {
             game1p.on  = false;
             curr_scene = &sc_gameover;
@@ -166,7 +167,7 @@ static uintptr_t operation_calc(game_t* g) {
             if (g->combo < COMBO_MAX) g->combo++;
 
             // The bigger the eliminated number, the bigger the score.
-            g->score += (g->playarea[y][x].val * 10) * g->combo;
+            score += (g->playarea[y][x].val * 10) * g->combo;
             next_level(g);
         }
 
@@ -343,7 +344,7 @@ static void game_render(game_t* g) {
     text_spacingy = CELL_SIZE / 4;
     text_render(CELL_SIZE * 2 + text_spacingx / 2, 0, "PROXIMA");  
     text_spacingy = CELL_SIZE / 2;
-    number_render(CELL_SIZE / 4, (PLAYAREA_H - 1) * CELL_SIZE, 15, g->score);
+    number_render(CELL_SIZE / 4, (PLAYAREA_H - 1) * CELL_SIZE, SCORE_LENGTH, score);
 
     text_spacingx = CELL_SIZE / 3;
     text_spacingy = CELL_SIZE / 2;

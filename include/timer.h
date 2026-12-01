@@ -24,7 +24,7 @@
 #define TIMER_P1EXPLOSION          18
 #define TIMER_FLASHTEXT            19
 
-#define BLOCKFALLSPEED 50
+#define BLOCKFALLSPEED 25
 #define OPERATIONSPEED 75
 
 

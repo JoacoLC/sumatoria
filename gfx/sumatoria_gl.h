@@ -4,6 +4,8 @@
 #include <wingdi.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
+// #include <GL/glext.h>
+// #include <GL/wglext.h>
 #include "graphics.h"
 #include "lodepng.c"
 
@@ -123,6 +125,7 @@ void graphics_init() {
 	printf("Spritesheet size is %dx%d\n", width, height);
 	printf("Max texture size on this graphics card: %d\n", max_tex_size);
 	#endif // DEBUG
+	// wglSwapIntervalEXT(1);
     for (int8_t i = 0; i < 2; i++) {
         text_render(0, CELL_SIZE, "GRAFICAZOS OK");
         render();

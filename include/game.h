@@ -34,6 +34,10 @@
 #define FALLSPEED_MIN           200
 #define FALLSPEED_MAX           2500
 #define COMBO_MAX               9
+#define SCORE_LENGTH            15
+
+uint32_t score;
+uint32_t hi_score;
 
 typedef struct {
 	int8_t x;
@@ -87,8 +91,6 @@ typedef struct {
 } operationinfo_t;
 
 typedef struct game_s {
-    uint32_t score;
-
     block_t  playarea[PLAYAREA_H][PLAYAREA_W];
     piece_t  piece;
 
@@ -138,6 +140,8 @@ bool space_torotate(game_t*, int);
 bool is_sign(game_t*, int, int);
 bool is_number(game_t*, int, int);
 void playfield_raise(game_t*);
+void score_init();
+void hi_score_update();
 
 void block_changeval(block_t* block, uint8_t new_val) {
 	if (new_val >= 0 && new_val <= BLOCK_MAXVAL) {
@@ -384,6 +388,22 @@ void next_level(game_t* g) {
 
     if (g->level % PLAYFIELD_RAISE == PLAYFIELD_RAISE - 1) {
         g->playfieldraise = true;
+    }
+}
+
+void score_init() {
+    FILE* scorefile = fopen("hiscore", "r");
+    if (scorefile == NULL) messagebox(noooo, "No se pudo abrir el archivo de puntuacion. :(");
+    fread(&hi_score, sizeof hi_score, 1, scorefile);
+}
+
+void hi_score_update() {
+    if (score > hi_score) {
+        hi_score = score;
+        FILE* scorefile = fopen("hiscore", "r+");
+        if (!fwrite(&hi_score, sizeof hi_score, 1, scorefile)) {
+            messagebox(noooo, "No se pudo sobreescribir la puntuacion. :(");
+        }
     }
 }
 

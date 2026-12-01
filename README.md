@@ -12,17 +12,14 @@
 
 * Reglas inmediatamente simples de entender.
 * Profundidad estratégica, viabilidad competitiva al jugar por puntuación.
-* Filosofía arcade en el sentido más puro. El jugador promedio (sin experiencia) debería durar \~3min antes de perder y a la vez tener una experiencia divertida, interesante y significativa.
+* Filosofía arcade en el sentido más puro. El jugador promedio (sin experiencia) debería durar \~3min antes de perder, y a la vez tener una experiencia divertida, interesante y significativa.
 * Requerimientos mínimos:
 
-&#x09;Procesador \[...] (\[...]Mhz, mononúcleo, \[...] L1 cache, \[...] L2 cache) o mejor
-
-&#x09;32KB de almacenamiento libre
-
-&#x09;16MB de RAM
-
-&#x09;Resolución 640x480, tarjeta gráfica con soporte para OpenGL 2.0 o superior
-
+  * Windows 98/XP/Vista/7/8/10/11
+  * Procesador Pentium (mononúcleo, 32KB L1 cache, 512KB L2 cache) a 66Mhz o mejor
+  * 32KB de almacenamiento libre
+  * 16MB de RAM
+  * Resolución 640x480, tarjeta gráfica con soporte para OpenGL 2.0 o superior
 * La obsolescencia es una ilusión
 
 
@@ -44,12 +41,13 @@
 * ~~Que puedan ocurrir dos operaciones en simultáneo~~
 * ~~Mejorar randomización + piece preview~~
 * ~~Opciones de control~~
-* Solucionar bug por el cual no cargan los gráficos en PCs más viejas (hay que cargar a cada cacho de 32x32 de la spritesheet como una textura distinta)
-* Cambiar GetMessage por PeekMessage (de otro modo, se puede stallear el juego machacando cualquier input o moviendo el mouse)
-* Optimizar tiempos de carga (enteramente dependiente de la música y el sonido, tendría que aprender a usar su\_render de sointu)
-* Optimizar input lag en PC de la Casita
+* ~~Guardado de puntuación~~
+* ~~Cambiar GetMessage por PeekMessage (de otro modo, se puede stallear el juego machacando cualquier input o moviendo el mouse)~~
 * Soporte para mando
-* Guardado de puntuación
+* Comprobar que el sistema de puntuación esté funcionando bien (todo da la cantidad de puntos que debería)
+* Solucionar bug por el cual no cargan los gráficos en PCs más viejas (hay que cargar a cada cacho de 32x32 de la spritesheet como una textura distinta)
+* Optimizar tiempos de carga (enteramente dependiente de la música y el sonido, tendría que aprender a usar su\_render de sointu con multithreading)
+* Optimizar input lag en PC de la Casita
 * Pantalla de título más bonita
 * Fondo piola
 * Tutorial
@@ -57,7 +55,7 @@
 * Render batching
 * Optimización de RAM (probablemente mejore al mismo tiempo que los tiempos de carga de la música, aunque cambiar el modo de color a 8bit palettized tampoco vendría mal)
 * Optimización de tamaño
-* Resolución adaptativa (basada en la resolución de la computadora) y spritesheet a distintas resoluciones
+* Resolución adaptativa (basada en la resolución de la computadora) y mipmaps
 * Multijugador
 
 
@@ -67,6 +65,22 @@
 
 
 * Build de 32 bits
+
+
+
+###### RELEASE 1.1
+
+
+
+* Build para Android
+
+
+
+###### RELEASE 1.2
+
+
+
+* Build para Linux
 
 
 

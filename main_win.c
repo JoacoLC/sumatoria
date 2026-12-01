@@ -15,6 +15,7 @@
 #include <mmreg.h>
 #include <mmsystem.h>
 #include <dsound.h>
+#include "messagebox.h"
 #include "gameinfo.h"
 #include "timer.h"
 #include "input.h"
@@ -33,8 +34,6 @@ WORD scan_code;
 HWND win_handle;
 RECT client_rect;
 LARGE_INTEGER p;
-
-const char *noooo = "NOOOOOO";
 
 LRESULT CALLBACK window_proc(HWND handle, UINT _msg, WPARAM w_param, LPARAM l_param);
 void             setup_pxformat(HDC _dev_context);
@@ -67,6 +66,7 @@ int WINAPI WinMain(HINSTANCE currinst_hnd, HINSTANCE previnst_hnd, PSTR cmd_args
 
     graphics_init();
     seed_set();
+    score_init();
     inputs_init();
     sound_init();
 
@@ -75,6 +75,10 @@ int WINAPI WinMain(HINSTANCE currinst_hnd, HINSTANCE previnst_hnd, PSTR cmd_args
     while (gameon) curr_scene();
 
     return 0;
+}
+
+void messagebox(const char* title, const char* msg) {
+    MessageBoxA(win_handle, msg, title, MB_OK);
 }
 
 //  =======================
@@ -254,7 +258,7 @@ void events_chk() {
     for (uint8_t i = 0; i < INPUTS_AMT; i++)  inputs_key_p1[i].pressed = false;
     for (uint8_t i = 0; i < TIMERS_AMT; i++) timers[i] = false;
 
-    if (GetMessage(&_msg, NULL, 0, 0) > 0) {
+    while (PeekMessage(&_msg, NULL, 0, 0, PM_REMOVE) > 0) {
         TranslateMessage(&_msg);
         DispatchMessage(&_msg);
     }
