@@ -55,7 +55,7 @@ int WINAPI WinMain(HINSTANCE currinst_hnd, HINSTANCE previnst_hnd, PSTR cmd_args
         0,                                // Optional window styles.
         class_name,                       // Window class
         GAMENAME,                         // Window text
-        WS_OVERLAPPEDWINDOW | WS_VISIBLE |
+        WS_MINIMIZEBOX | WS_SYSMENU | WS_VISIBLE |
         CS_OWNDC | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, // Window style
 
         CW_USEDEFAULT, CW_USEDEFAULT, WIN_WIDTH, WIN_HEIGHT, // Size and position

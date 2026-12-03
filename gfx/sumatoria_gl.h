@@ -87,7 +87,7 @@ void graphics_init() {
 	#endif // DEBUG
 	lodepng_decode32(&spritesheet.tex, &width, &height, spritesheet_embed, sizeof spritesheet_embed);
 	#ifdef DEBUG
-	draw_f(0, 16, lodepng_error_text(error), 128);
+	printf("Lodepng: %s\n", lodepng_error_text(error));
 	#endif // DEBUG
 
 	glGenTextures(1, &spritesheet.name);
