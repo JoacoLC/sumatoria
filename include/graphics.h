@@ -1,14 +1,17 @@
 #ifndef GRAPHICS_H_INCLUDED
 #define GRAPHICS_H_INCLUDED
 
-#define TEXTURE_AMT    1
-#define CELL_SIZE	   64
-#define MAX_QUAD_COOR  CELL_SIZE / 2
-#define PIXEL_BYTESIZE 4
-#define PIXEL_BITSIZE  4
-#define SPRITE_W	   64
-#define SPRITE_H	   64
-#define SPRITE_SIZE    SPRITE_W * SPRITE_H
+#define TEXTURE_AMT    	  1
+#define CELL_SIZE	   	  64
+#define MAX_QUAD_COOR  	  CELL_SIZE / 2
+#define PIXEL_BYTESIZE 	  4
+#define PIXEL_BITSIZE  	  4
+#define SPRITE_W	      64
+#define SPRITE_H	   	  64
+#define SPRITE_SIZE    	  SPRITE_W * SPRITE_H
+#define SPRITESHEET_XDIV  16
+#define SPRITESHEET_YDIV  8
+#define SPRITESHEET_SZ 	  (SPRITESHEET_W * SPRITESHEET_H)
 
 #define SPRITESHEET_DIV 12.0
 

@@ -23,7 +23,9 @@
 #include "random.h"
 #include "deltatime.h"
 #include "sumatoria_gl.h"
+#ifdef SOINTU
 #include "ost.h"
+#endif // SOINTU
 #include "sound.h"
 #include "game.h"
 #include "scenes.h"
@@ -93,26 +95,37 @@ void messagebox(const char* title, const char* msg) {
 #define DSBCAPS_TRUEPLAYPOSITION 0x00080000
 #endif
 
-SUsample su_buffer[SU_BUFFER_LENGTH];
+sample_t audio_buffer[BUFFER_LENGTH];
+// #ifdef SOINTU
+// int      render_time;
+// int      render_samples;
+// Synth    render_synth = {
+//     .RandSeed = 1
+// };
+// #endif // SOINTU
 
 WAVEFORMATEX wave_format = {
-#ifdef SU_SAMPLE_FLOAT
-	.wFormatTag = WAVE_FORMAT_IEEE_FLOAT,
+#ifdef SOINTU
+    #ifdef SU_SAMPLE_FLOAT
+        .wFormatTag = WAVE_FORMAT_IEEE_FLOAT,
+    #else
+        .wFormatTag = WAVE_FORMAT_PCM,
+    #endif // SU_SAMPLE_FLOAT
 #else
-	.wFormatTag = WAVE_FORMAT_PCM,
-#endif
-	.nChannels       = SU_CHANNEL_COUNT,
-	.nSamplesPerSec  = SU_SAMPLE_RATE,
-	.nAvgBytesPerSec = SU_SAMPLE_RATE * SU_SAMPLE_SIZE * SU_CHANNEL_COUNT,
-	.nBlockAlign     = SU_SAMPLE_SIZE * SU_CHANNEL_COUNT,
-	.wBitsPerSample  = SU_SAMPLE_SIZE*8,
+    .wFormatTag = WAVE_FORMAT_IEEE_FLOAT
+#endif // SOINTU
+    .nChannels       = CHANNEL_COUNT,
+	.nSamplesPerSec  = SAMPLE_RATE,
+	.nAvgBytesPerSec = SAMPLE_RATE * SAMPLE_SIZE * CHANNEL_COUNT,
+	.nBlockAlign     = SAMPLE_SIZE * CHANNEL_COUNT,
+	.wBitsPerSample  = SAMPLE_SIZE*8,
 	.cbSize          = 0
 };
 
 DSBUFFERDESC musicbuf_description = {
 	.dwSize          = sizeof(DSBUFFERDESC),
 	.dwFlags         = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_GLOBALFOCUS | DSBCAPS_TRUEPLAYPOSITION | DSBCAPS_CTRLVOLUME,
-	.dwBufferBytes   = SU_PATTERN_BYTES,
+	.dwBufferBytes   = PATTERN_BYTES,
 	.dwReserved      = 0,
 	.lpwfxFormat     = &wave_format,
 	.guid3DAlgorithm = {0}
@@ -121,7 +134,7 @@ DSBUFFERDESC musicbuf_description = {
 DSBUFFERDESC sfxbuf_description = {
     .dwSize          = sizeof(DSBUFFERDESC),
 	.dwFlags         = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_GLOBALFOCUS | DSBCAPS_TRUEPLAYPOSITION | DSBCAPS_CTRLVOLUME,
-	.dwBufferBytes   = SU_PATTERN_BYTES * 8,
+	.dwBufferBytes   = PATTERN_BYTES * 8,
 	.dwReserved      = 0,
 	.lpwfxFormat     = &wave_format,
 	.guid3DAlgorithm = {0}
@@ -137,15 +150,23 @@ DWORD               sfx_bufsize;
 DWORD               audio_whereplaycursor;
 
 void sound_init() {
-    #ifdef SU_LOAD_GMDLS
-	su_load_gmdls();
-    #endif // SU_LOAD_GMDLS
+    #ifdef SOINTU
+        #ifdef SU_LOAD_GMDLS
+        su_load_gmdls();
+        #endif // SU_LOAD_GMDLS
+        // render_samples = SU_SAMPLES_PER_PATTERN * SU_CHANNEL_COUNT;
+        // render_time    = 0xffffffff;
 
-    CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)su_render_song, su_buffer, 0, NULL);
-    
-    // TODO: Replace this by a CPU speed agnostic version.             
-    // And improve the loading times so it's ideally not needed anyways.
-    Sleep(5000); 
+        CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)su_render_song, audio_buffer, 0, NULL);
+        
+        timer_set(TIMER_LOADMUSIC, 4500);
+
+        // TODO: Replace this by a CPU speed agnostic version.             
+        // And improve the loading times so it's ideally not needed anyways.
+        while(!timers[TIMER_LOADMUSIC]) events_chk();
+        
+        timer_kill(TIMER_LOADMUSIC);
+    #endif // SOINTU
 
     DirectSoundCreate(NULL, &direct_sound, NULL);
 	IDirectSound_SetCooperativeLevel(direct_sound, win_handle, DSSCL_PRIORITY);
@@ -154,14 +175,14 @@ void sound_init() {
     IDirectSoundBuffer_Lock (
         sfx_buffer,
         0,
-        SU_PATTERN_BYTES * 8,
+        PATTERN_BYTES * 8,
         &sfx_bufstart,
         &sfx_bufsize,
         NULL,
         NULL,
         0
     );
-    memcpy(sfx_bufstart, su_buffer, SU_PATTERN_BYTES * 8);
+    memcpy(sfx_bufstart, audio_buffer, PATTERN_BYTES * 8);
     IDirectSoundBuffer_Unlock(sfx_buffer, &sfx_bufstart, sfx_bufsize, NULL, 0);
     #ifdef DEBUG
         if (!sfx_setvolume(DEFAULT_SFX_VOLUME)) {
@@ -190,7 +211,7 @@ DWORD WINAPI sound_proc(LPVOID parameter) {
     IDirectSoundBuffer_Lock (
         music_buffer,
         0,
-        SU_PATTERN_BYTES,
+        PATTERN_BYTES,
         &music_bufstart,
         &music_bufsize,
         NULL,
@@ -202,8 +223,8 @@ DWORD WINAPI sound_proc(LPVOID parameter) {
         IDirectSoundBuffer_GetCurrentPosition(music_buffer, &play_cursor, &write_cursor);
         memcpy (
             (int8_t*)music_bufstart + write_cursor,
-            &su_buffer[(PATTERN(pattern_n) + write_cursor) / SU_SAMPLE_SIZE],
-            SU_PATTERN_BYTES - write_cursor
+            &audio_buffer[(PATTERN(pattern_n) + write_cursor) / SAMPLE_SIZE],
+            PATTERN_BYTES - write_cursor
         );
         if (write_cursor < write_cursor_last) {
             if (pattern_n < song_end) pattern_n++;

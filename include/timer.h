@@ -1,7 +1,7 @@
 #ifndef TIMER_H_INCLUDED
 #define TIMER_H_INCLUDED
 
-#define TIMERS_AMT 20
+#define TIMERS_AMT 21
 
 #define TIMER_P1PIECEFALL           0
 #define TIMER_P2PIECEFALL           1
@@ -23,6 +23,7 @@
 #define TIMER_P1EXPLOSIONFRAMESTEP 17
 #define TIMER_P1EXPLOSION          18
 #define TIMER_FLASHTEXT            19
+#define TIMER_LOADMUSIC            20
 
 #define BLOCKFALLSPEED 25
 #define OPERATIONSPEED 75

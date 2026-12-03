@@ -3,10 +3,10 @@
 
 void sc_title() {
     music_play(MUSIC_SONG1_START);
-    const char* title = "SUMATORIA";
-    const char* prompt = "APRETA CUALQUIER TECLA";
-    const char* m_puntuacion = "MEJOR PUNTUACION:";
-    const char* subtitle = "Un juego arcade\nde puzzles\npor Joaquin Labanda\n\nCC-BY-NC-SA 2026\n";
+    const char title[]        = "SUMATORIA";
+    const char prompt[]       = "APRETA CUALQUIER TECLA";
+    const char m_puntuacion[] = "MEJOR PUNTUACION:";
+    const char subtitle[]     = "Un juego arcade\nde puzzles\npor Joaquin Labanda\n\nCC-BY-NC-SA 2026\n";
 
     text_spacingy = CELL_SIZE / 2;
 

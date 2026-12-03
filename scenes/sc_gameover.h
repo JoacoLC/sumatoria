@@ -2,10 +2,10 @@
 #define SC_GAMEOVER_H_INCLUDED
 
 void sc_gameover() {
-	const char* que_mal    = "QUE MAL!";
-	const char* puntuacion = "PUNTUACION:";
-	const char* m_puntuacion = "MEJOR PUNTUACION:";
-	const char* prompt 	   = "ARRIBA:REINTENTAR\nABAJO: INICIO";
+	const char que_mal[]      = "QUE MAL!";
+	const char puntuacion[]   = "PUNTUACION:";
+	const char m_puntuacion[] = "MEJOR PUNTUACION:";
+	const char prompt[] 	  = "ARRIBA:REINTENTAR\nABAJO: INICIO";
 
 	text_spacingy = CELL_SIZE / 2;
 

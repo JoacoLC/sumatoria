@@ -4,8 +4,6 @@
 #include <wingdi.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
-// #include <GL/glext.h>
-// #include <GL/wglext.h>
 #include "graphics.h"
 #include "lodepng.c"
 
@@ -83,7 +81,7 @@ void graphics_init() {
 	gl_errorget();
 	#endif // DEBUG
 
-	unsigned width = 192, height = 128;
+	unsigned width = 256, height = 128;
 	#ifdef DEBUG
 	unsigned error =
 	#endif // DEBUG
@@ -114,18 +112,15 @@ void graphics_init() {
 	gl_errorget();
 	#endif // DEBUG
 
-	// width  = 32;
-	// height = 32;
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, spritesheet.tex);
 	#ifdef DEBUG
 	printf("glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, spritesheet.tex);\n");
 	gl_errorget();
 	GLint max_tex_size;
 	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_tex_size);
-	printf("Spritesheet size is %dx%d\n", width, height);
+	printf("Spritesheet size is:                    %dx%d\n", width, height);
 	printf("Max texture size on this graphics card: %d\n", max_tex_size);
 	#endif // DEBUG
-	// wglSwapIntervalEXT(1);
     for (int8_t i = 0; i < 2; i++) {
         text_render(0, CELL_SIZE, "GRAFICAZOS OK");
         render();
@@ -167,13 +162,13 @@ void metasprite_render(metasprite_t* ms, float x, float y, uint8_t _size) {
 		glColor3f(ms->color3f[0], ms->color3f[1], ms->color3f[2]);
 
 		glBegin(GL_QUADS);
-			glTexCoord2f(spritesheet_pos(ms->areas[i].startx, 12), spritesheet_pos(ms->areas[i].starty, 8));
+			glTexCoord2f(spritesheet_pos(ms->areas[i].startx, SPRITESHEET_XDIV), spritesheet_pos(ms->areas[i].starty, SPRITESHEET_YDIV));
 			glVertex2f(0.0, 0.0);
-			glTexCoord2f(spritesheet_pos(ms->areas[i].startx, 12), spritesheet_pos(ms->areas[i].endy, 8));
+			glTexCoord2f(spritesheet_pos(ms->areas[i].startx, SPRITESHEET_XDIV), spritesheet_pos(ms->areas[i].endy, SPRITESHEET_YDIV));
 			glVertex2f(0.0, _size / 2);
-			glTexCoord2f(spritesheet_pos(ms->areas[i].endx, 12), spritesheet_pos(ms->areas[i].endy, 8));
+			glTexCoord2f(spritesheet_pos(ms->areas[i].endx, SPRITESHEET_XDIV), spritesheet_pos(ms->areas[i].endy, SPRITESHEET_YDIV));
 			glVertex2f(_size / 2, _size / 2);
-			glTexCoord2f(spritesheet_pos(ms->areas[i].endx, 12), spritesheet_pos(ms->areas[i].starty, 8));
+			glTexCoord2f(spritesheet_pos(ms->areas[i].endx, SPRITESHEET_XDIV), spritesheet_pos(ms->areas[i].starty, SPRITESHEET_YDIV));
 			glVertex2f(_size / 2, 0.0);
 		glEnd();
 

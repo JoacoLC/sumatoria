@@ -32,14 +32,9 @@ void menu_gotocontrols();
     void menu_selectcontrol();
     void menu_changecontrol();
 void menu_gotographics();
-
-    // ..., 720x1280
     void menu_resolution();
     void menu_fullscreen();
-    void menu_windowsize();
-
-    // May be software rendering or OpenGL.
-    void menu_rendertype();
+    void menu_vsync();
 void menu_gotosound();
     void menu_sfxvolume();
     void menu_musicvolume();
