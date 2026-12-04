@@ -165,7 +165,10 @@ void sound_init() {
 
         // TODO: Replace this by a CPU speed agnostic version.             
         // And improve the loading times so it's ideally not needed anyways.
-        while(!timers[TIMER_LOADMUSIC]) events_chk();
+        while(!timers[TIMER_LOADMUSIC]) {
+            events_chk();
+            if (!gameon) return;
+        }
         
         timer_kill(TIMER_LOADMUSIC);
     #endif // SOINTU
@@ -316,8 +319,8 @@ void inputs_init() {
 }
 
 void events_chk() {
-    for (uint8_t i = 0; i < INPUTS_AMT; i++)  inputs_key_p1[i].pressed = false;
-    for (uint8_t i = 0; i < TIMERS_AMT; i++) timers[i] = false;
+    for (uint8_t i = 0; i < INPUTS_AMT; i++) inputs_key_p1[i].pressed = false;
+    for (uint8_t i = 0; i < TIMERS_AMT; i++) timers[i]                = false;
 
     while (PeekMessage(&_msg, NULL, 0, 0, PM_REMOVE) > 0) {
         TranslateMessage(&_msg);
@@ -355,8 +358,10 @@ LRESULT CALLBACK window_proc(HWND handle, UINT msg, WPARAM w_param, LPARAM l_par
         wglDeleteContext(gl_rendercontext);
         PostQuitMessage(0);
         return 0;
-    } else if (msg == WM_MOVING) {
+    } else if (msg == WM_MOVING && curr_scene == &sc_game1p) {
         render_clear();
+        char t[] = "PARA UN CACHO";
+        text_render(WIN_WIDTH / 2 - (lstrlen(t) * text_spacingx) / 1.75, WIN_HEIGHT / 2, t);
         render();
     } else if (msg == WM_KEYDOWN) {
         lastkeypressed = w_param;
