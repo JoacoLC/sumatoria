@@ -73,7 +73,7 @@
   * Alemán
 * Pantalla de título más bonita
 * Fondo piola
-* Solucionar bug por el cual no cargan los gráficos en PCs más viejas (hay que cargar a cada cacho de 32x32 de la spritesheet como una textura distinta)
+* Solucionar bug por el cual no cargan los gráficos en PCs más viejas
 * Optimizar input lag en PC de la Casita
 * Render batching
 * Optimización de tamaño
@@ -152,7 +152,7 @@ RAM usada por Windows para crear una ventana	1MB
 
 \--------------------------------------------------------
 
-Presupuesto de RAM total			11.032MB 
+Presupuesto de RAM total			11.032MB
 
 
 

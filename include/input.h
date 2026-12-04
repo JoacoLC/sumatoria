@@ -43,22 +43,6 @@ input_t inputs_joy_p2[INPUTS_AMT];
 
 bool gameon = true;
 
-void inputs_init() {
-	inputs_key_p1[INP_PAUSE].key   = VK_ESCAPE;
-	inputs_key_p1[INP_UP].key 	   = VK_UP;
-	inputs_key_p1[INP_LEFT].key    = VK_LEFT;
-	inputs_key_p1[INP_DOWN].key    = VK_DOWN;
-	inputs_key_p1[INP_RIGHT].key   = VK_RIGHT;
-	inputs_key_p1[INP_ACTION1].key = 'C';
-	inputs_key_p1[INP_ACTION2].key = 'V';
-
-	for (int8_t i = 0; i < INPUTS_AMT; i++) {
-    	if (!keyname_get(inputs_key_p1[i].key, &inputs_key_p1[i].name)) {
-		}
-    }
-}
-
-
 // {
 	// #ifdef WINDOWS
 	// .VK_UPpress = VK_UP,

@@ -15,6 +15,8 @@
 #include <mmreg.h>
 #include <mmsystem.h>
 #include <dsound.h>
+#include <dinput.h>
+#include <InitGuid.h>
 #include "messagebox.h"
 #include "gameinfo.h"
 #include "timer.h"
@@ -275,6 +277,44 @@ long sfx_getvolume() {
     return sfx_volume;
 }
 
+//  =======================
+//  ||...................||
+//  ||.....I.N.P.U.T.....||
+//  ||.....I.N.P.U.T.....||
+//  ||.....I.N.P.U.T.....||
+//  ||...................||
+//  =======================
+
+// LPDIRECTINPUT8 direct_input;
+
+void inputs_init() {
+    // #ifdef DEBUG
+    // HRESULT error = 
+    // #endif // DEBUG
+    // DirectInput8Create (
+    //     NULL,
+    //     DIRECTINPUT_VERSION,
+    //     IID_IDirectInput8,
+    //     (LPVOID*)&direct_input,
+    //     NULL
+    // );
+    // #ifdef DEBUG
+    // if (error != DI_OK) messagebox("Couldn't initialize DirectInput!", noooo);
+    // #endif // DEBUG
+	inputs_key_p1[INP_PAUSE].key   = VK_ESCAPE;
+	inputs_key_p1[INP_UP].key 	   = VK_UP;
+	inputs_key_p1[INP_LEFT].key    = VK_LEFT;
+	inputs_key_p1[INP_DOWN].key    = VK_DOWN;
+	inputs_key_p1[INP_RIGHT].key   = VK_RIGHT;
+	inputs_key_p1[INP_ACTION1].key = 'C';
+	inputs_key_p1[INP_ACTION2].key = 'V';
+
+	for (int8_t i = 0; i < INPUTS_AMT; i++) {
+    	if (!keyname_get(inputs_key_p1[i].key, &inputs_key_p1[i].name)) {
+		}
+    }
+}
+
 void events_chk() {
     for (uint8_t i = 0; i < INPUTS_AMT; i++)  inputs_key_p1[i].pressed = false;
     for (uint8_t i = 0; i < TIMERS_AMT; i++) timers[i] = false;
@@ -315,6 +355,9 @@ LRESULT CALLBACK window_proc(HWND handle, UINT msg, WPARAM w_param, LPARAM l_par
         wglDeleteContext(gl_rendercontext);
         PostQuitMessage(0);
         return 0;
+    } else if (msg == WM_MOVING) {
+        render_clear();
+        render();
     } else if (msg == WM_KEYDOWN) {
         lastkeypressed = w_param;
         inputs_key_p1[INP_ANYKEY].pressed = true;
