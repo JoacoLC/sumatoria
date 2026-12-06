@@ -66,7 +66,7 @@ void sc_game1p() {
             return;
         }
 
-        if (inputs_key_p1[INP_PAUSE].pressed) {
+        if (INP_P1_PAUSE_PRESSED) {
             sfx_play(SFX_PAUSE, SONG_LENGTH_MS(1));
             sc_optmenu();
             if (curr_scene == sc_title) return;
@@ -94,16 +94,16 @@ static uintptr_t piece_fall(game_t* g) {
         g->piecehitstack = true;
     }
 
-    if (inputs_key_p1[INP_UP].pressed) {
+    if (INP_P1_UP_PRESSED) {
         if (!space_tomove(g, 0, 1)) timers[TIMER_P1PIECELOCK] = true;
         else while (space_tomove(g, 0, 1)) piece_move(&g->piece, 0, 1);
-    } else if (inputs_key_p1[INP_DOWN].pressed) {
+    } else if (INP_P1_DOWN_PRESSED) {
         if (!space_tomove(g, 0, 1)) timers[TIMER_P1PIECELOCK] = true;
         else piece_movedir.y = 1;
     }
 
-    if      (inputs_key_p1[INP_LEFT].pressed && space_tomove(g, -1, 0)) piece_movedir.x = -1;
-    else if (inputs_key_p1[INP_RIGHT].pressed && space_tomove(g, 1,  0)) piece_movedir.x = 1;
+    if      (INP_P1_LEFT_PRESSED && space_tomove(g, -1, 0)) piece_movedir.x = -1;
+    else if (INP_P1_RIGHT_PRESSED && space_tomove(g, 1,  0)) piece_movedir.x = 1;
 
     if (piece_movedir.x != 0 || piece_movedir.y != 0) {
         sfx_play(SFX_MOVE, SONG_LENGTH_MS(1));
@@ -111,12 +111,12 @@ static uintptr_t piece_fall(game_t* g) {
 
     piece_move(&g->piece, piece_movedir.x, piece_movedir.y);
 
-    if (inputs_key_p1[INP_ACTION1].pressed)  {
+    if (INP_P1_ACTION1_PRESSED)  {
         if (piece_rotate(g, LEFT)) sfx_play(SFX_ROTATION, SONG_LENGTH_MS(1));
     }
-    if (inputs_key_p1[INP_ACTION2].pressed) {
-        if (piece_rotate(g, INP_RIGHT)) sfx_play(SFX_ROTATION, SONG_LENGTH_MS(1));
-    }
+    // if (INP_P1_ACTION2_PRESSED) {
+    //     if (piece_rotate(g, INP_RIGHT)) sfx_play(SFX_ROTATION, SONG_LENGTH_MS(1));
+    // }
 
     if (timers[TIMER_P1PIECELOCK]) {
         sfx_play(SFX_PIECELOCK, SONG_LENGTH_MS(1));

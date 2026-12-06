@@ -31,10 +31,10 @@ void sc_gameover() {
 
 	while (gameon) {
 		events_chk();
-		if (inputs_key_p1[INP_UP].pressed) {
+		if (INP_P1_UP_PRESSED) {
 			curr_scene = &sc_game1p;
 			goto end;
-		} else if (inputs_key_p1[INP_DOWN].pressed) {
+		} else if (INP_P1_DOWN_PRESSED) {
 			curr_scene = &sc_title;
 			goto end;
 		}

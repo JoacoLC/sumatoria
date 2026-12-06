@@ -112,7 +112,7 @@ void sc_optmenu() {
 
         if (curr_menu == NULL) goto exit_menu;
 
-        if (inputs_key_p1[INP_ACTION2].pressed) {
+        if (INP_P1_ACTION2_PRESSED) {
             curr_menu = curr_menu->prev_menu;
         } else {
             if (curr_menu->items[curr_menu->curr_item].action != NULL)
@@ -126,17 +126,17 @@ void sc_optmenu() {
             continue;
         }
 
-        if (inputs_key_p1[INP_DOWN].pressed) { // Move cursor through the item list.
+        if (INP_P1_DOWN_PRESSED) { // Move cursor through the item list.
             if (curr_menu->curr_item < curr_menu->item_amount - 1) curr_menu->curr_item++;
             else curr_menu->curr_item = 0;
             sfx_play(SFX_MOVE, SONG_LENGTH_MS(1));
-        } else if (inputs_key_p1[INP_UP].pressed) {
+        } else if (INP_P1_UP_PRESSED) {
             if (curr_menu->curr_item > 0) curr_menu->curr_item--;
             else curr_menu->curr_item = curr_menu->item_amount - 1;
             sfx_play(SFX_MOVE, SONG_LENGTH_MS(1));
         }
 
-        if (inputs_key_p1[INP_PAUSE].pressed) {
+        if (INP_P1_PAUSE_PRESSED) {
             curr_menu = NULL;
             goto exit_menu;
         }
@@ -207,46 +207,46 @@ void menucontrol_render(menu_t* m) {
 }
 
 void menu_unpause() {
-    if (inputs_key_p1[INP_PAUSE].pressed) curr_menu = NULL;
+    if (INP_P1_PAUSE_PRESSED) curr_menu = NULL;
 }
 
 void menu_exitgame() {
-    if (inputs_key_p1[INP_ACTION1].pressed) {
+    if (INP_P1_ACTION1_PRESSED) {
         curr_scene = &sc_title;
         curr_menu  = NULL;
     }
 }
 
 void menu_gotosound() {
-    if (inputs_key_p1[INP_ACTION1].pressed) curr_menu = &menu_sound;
+    if (INP_P1_ACTION1_PRESSED) curr_menu = &menu_sound;
 }
 
 void menu_musicvolume() {
     music_getvolume();
-    if      (inputs_key_p1[INP_LEFT].pressed) music_setvolume(music_volume - 50);
-    else if (inputs_key_p1[INP_RIGHT].pressed) music_setvolume(music_volume + 50);
+    if      (INP_P1_LEFT_PRESSED)  music_setvolume(music_volume - 50);
+    else if (INP_P1_RIGHT_PRESSED) music_setvolume(music_volume + 50);
 }
 
 void menu_sfxvolume() {
     sfx_getvolume();
-    if      (inputs_key_p1[INP_LEFT].pressed) sfx_setvolume(sfx_volume - 50);
-    else if (inputs_key_p2[INP_RIGHT].pressed) sfx_setvolume(sfx_volume + 50);
+    if      (INP_P1_LEFT_PRESSED) sfx_setvolume(sfx_volume - 50);
+    else if (INP_P1_RIGHT_PRESSED) sfx_setvolume(sfx_volume + 50);
 }
 
 void menu_gotocontrols() {
-    if (inputs_key_p1[INP_ACTION1].pressed) {
+    if (INP_P1_ACTION1_PRESSED) {
         curr_menu = &menu_control;
     }
 }
 
 void menu_selectcontrol() {
-    if (inputs_key_p1[INP_ACTION1].pressed) {
+    if (INP_P1_ACTION1_PRESSED) {
         curr_menu->items[curr_menu->curr_item].action = &menu_changecontrol;
     }
 }
 
 void menu_changecontrol() {
-    if (inputs_key_p1[INP_ANYKEY].pressed) {
+    if (INP_P1_ANYKEY_PRESSED) {
         bool key_already_used = false;
         for (int8_t i = 0; i < INPUTS_AMT - 1; i++) {
             if (inputs_key_p1[i].key == lastkeypressed) key_already_used = true; 

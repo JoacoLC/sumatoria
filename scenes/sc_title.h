@@ -19,7 +19,7 @@ void sc_title() {
     timer_set(TIMER_FLASHTEXT, 200);
     while (gameon) {
         events_chk();
-        if (inputs_key_p1[INP_ANYKEY].pressed) {
+        if (INP_P1_ANYKEY_PRESSED) {
             timer_kill(TIMER_FLASHTEXT);
             sfx_play(SFX_PAUSE, SONG_LENGTH_MS(1));
             curr_scene = &sc_game1p;

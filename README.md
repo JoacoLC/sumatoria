@@ -43,6 +43,7 @@
 * ~~Opciones de control~~
 * ~~Guardado de puntuación~~
 * ~~Cambiar GetMessage por PeekMessage (de otro modo, se puede stallear el juego machacando cualquier input o moviendo el mouse)~~
+* Opciones de framerate
 * Optimizar tiempos de carga de la música. Hay dos maneras:
 
   * Aprender a usar su\_render de sointu con multithreading
@@ -129,6 +130,7 @@ Presupuesto de tamaño total 			32KB
 * Lodepng 				agrega 	100KB (gran parte debe ser la librería estándar de C, probar sacando eso primero)
 * Opciones de control 			agrega 	1KB
 * Archivo de recursos sumatoria.rc 	agrega 	4KB
+* Chequeo de inputs de mando		agrega  1KB
 * ~~-DLODEPNG\_NO\_COMPILE\_ZLIB 		quita 	8KB~~ (la imagen no carga sin esto)
 * Cambiar la rotación por flippeo 	quita	1KB
 * \-DLODEPNG\_NO\_COMPILE\_ENCODER 		quita 	17KB

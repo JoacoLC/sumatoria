@@ -8,6 +8,7 @@ void inputs_init();
 typedef struct {
 	uintptr_t key;
 	bool 	  pressed;
+	bool	  down;
 	char  	  name;
 } input_t;
 
@@ -28,6 +29,15 @@ input_t inputs_key_p1[INPUTS_AMT];
 input_t inputs_joy_p1[INPUTS_AMT];
 input_t inputs_key_p2[INPUTS_AMT];
 input_t inputs_joy_p2[INPUTS_AMT];
+
+#define INP_P1_PAUSE_PRESSED   (inputs_joy_p1[INP_PAUSE].pressed || inputs_key_p1[INP_PAUSE].pressed)
+#define INP_P1_UP_PRESSED 	   (inputs_joy_p1[INP_UP].pressed || inputs_key_p1[INP_UP].pressed)
+#define INP_P1_LEFT_PRESSED    (inputs_joy_p1[INP_LEFT].pressed || inputs_key_p1[INP_LEFT].pressed)
+#define INP_P1_RIGHT_PRESSED   (inputs_joy_p1[INP_RIGHT].pressed || inputs_key_p1[INP_RIGHT].pressed)
+#define INP_P1_DOWN_PRESSED    (inputs_joy_p1[INP_DOWN].pressed || inputs_key_p1[INP_DOWN].pressed)
+#define INP_P1_ACTION1_PRESSED (inputs_joy_p1[INP_ACTION1].pressed || inputs_key_p1[INP_ACTION1].pressed)
+#define INP_P1_ACTION2_PRESSED (inputs_joy_p1[INP_ACTION2].pressed || inputs_key_p1[INP_ACTION2].pressed)
+#define INP_P1_ANYKEY_PRESSED  (inputs_joy_p1[INP_ANYKEY].pressed || inputs_key_p1[INP_ANYKEY].pressed)
 
 #ifdef WINDOWS
 	#define SCANCODE_Z 0x002C
