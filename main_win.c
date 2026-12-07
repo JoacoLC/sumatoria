@@ -291,17 +291,13 @@ typedef DWORD (*xinput_func)(DWORD, XINPUT_STATE*);
 
 #define MAX_CONTROLLERS 2
 
-HMODULE         xinput;
-xinput_func     xinput_getstate;
-XINPUT_STATE    xinput_state;
-XINPUT_GAMEPAD  xinput_gamepad;
+HMODULE          xinput;
+xinput_func      xinput_getstate;
+XINPUT_STATE     xinput_state;
+XINPUT_GAMEPAD   xinput_gamepad;
+XINPUT_KEYSTROKE xinput_keystroke;
 
 void inputs_init() {
-    xinput = LoadLibrary("C:\\Windows\\System32\\XInput9_1_0.dll");
-    if (xinput == NULL) messagebox("¡No se pudo cargar XInput! Tu PC es PREHISTÓRICA.", noooo);
-    xinput_getstate = (xinput_func)GetProcAddress(xinput, "XInputGetState");
-    if (xinput_getstate == NULL) messagebox("No se pudo obtener puntero a XInputGetState...", noooo);
-	
     inputs_key_p1[INP_PAUSE].key   = VK_ESCAPE;
 	inputs_key_p1[INP_UP].key 	   = VK_UP;
 	inputs_key_p1[INP_LEFT].key    = VK_LEFT;
@@ -310,6 +306,19 @@ void inputs_init() {
 	inputs_key_p1[INP_ACTION1].key = VK_SPACE;
 	inputs_key_p1[INP_ACTION2].key = VK_BACK;
 
+	for (int8_t i = 0; i < INPUTS_AMT; i++) {
+    	if (!keyname_get(inputs_key_p1[i].key, &inputs_key_p1[i].name)) {
+		}
+    }
+    
+    xinput = LoadLibrary("C:\\Windows\\System32\\XInput9_1_0.dll");
+    if (xinput == NULL) {
+        messagebox(noooo, "¡No se pudo cargar XInput! Tu PC es PREHISTÓRICA.");
+        return;
+    }
+    xinput_getstate = (xinput_func)GetProcAddress(xinput, "XInputGetState");
+    if (xinput_getstate == NULL) messagebox(noooo, "No se pudo obtener puntero a XInputGetState...");
+
     inputs_joy_p1[INP_PAUSE].key   = XINPUT_GAMEPAD_START;
 	inputs_joy_p1[INP_UP].key 	   = XINPUT_GAMEPAD_DPAD_UP;
 	inputs_joy_p1[INP_LEFT].key    = XINPUT_GAMEPAD_DPAD_LEFT;
@@ -317,48 +326,69 @@ void inputs_init() {
 	inputs_joy_p1[INP_RIGHT].key   = XINPUT_GAMEPAD_DPAD_RIGHT;
 	inputs_joy_p1[INP_ACTION1].key = XINPUT_GAMEPAD_A;
 	inputs_joy_p1[INP_ACTION2].key = XINPUT_GAMEPAD_X;
-
-	for (int8_t i = 0; i < INPUTS_AMT; i++) {
-    	if (!keyname_get(inputs_key_p1[i].key, &inputs_key_p1[i].name)) {
-		}
-    }
 }
 
 void events_chk() {
-    for (uint8_t i = 0; i < INPUTS_AMT; i++) inputs_key_p1[i].down = false;
-    for (uint8_t i = 0; i < TIMERS_AMT; i++) timers[i]             = false;
+    inputs_key_p1[INP_ANYKEY].pressed = false;
+    inputs_joy_p1[INP_ANYKEY].pressed = false;
+    for (uint8_t i = 0; i < TIMERS_AMT; i++) timers[i] = false;
 
     while (PeekMessage(&_msg, NULL, 0, 0, PM_REMOVE) > 0) {
         TranslateMessage(&_msg);
         DispatchMessage(&_msg);
     }
 
+    #define KEY_DOWN_MASK 0x8000
+
+    // #ifdef DEBUG
+    // clear_buf();
+    // #endif // DEBUG
+
+    for (uint8_t j = 0; j < INP_ANYKEY; j++) {
+        if (GetKeyState(inputs_key_p1[j].key) & KEY_DOWN_MASK) {
+            if (inputs_key_p1[j].down) inputs_key_p1[j].pressed = false;
+            else inputs_key_p1[j].pressed = true;
+
+            inputs_key_p1[j].down = true;
+        } else { 
+            inputs_key_p1[j].down    = false;
+            inputs_key_p1[j].pressed = false;
+        }
+
+        // #ifdef DEBUG
+        // printf("Input %d down:    %d\n",   j, inputs_key_p1[j].down);
+        // printf("Input %d pressed: %d\n\n", j, inputs_key_p1[j].pressed);
+        // #endif // DEBUG
+    }
+
+    if (xinput == NULL || xinput_getstate == NULL) return;
+
     for (int8_t i = 0; i < XUSER_MAX_COUNT; i++) {
         if (xinput_getstate(i, &xinput_state) != ERROR_SUCCESS) continue;
-        
+
         xinput_gamepad = xinput_state.Gamepad;
+        lastjoypressed = xinput_gamepad.wButtons;
         
-        if (inputs_joy_p1[INP_ANYKEY].down) inputs_joy_p1[INP_ANYKEY].pressed = false;
-        
-        bool nokeyspressed = true;
-
-        clear_buf();
-
+        if (lastjoypressed != 0) {
+            if (inputs_joy_p1[INP_ANYKEY].down) inputs_joy_p1[INP_ANYKEY].pressed = false;
+            else inputs_joy_p1[INP_ANYKEY].pressed = true;
+            inputs_joy_p1[INP_ANYKEY].down = true;
+        } else { 
+            inputs_joy_p1[INP_ANYKEY].down = false;
+        }
         for (uint8_t j = 0; j < INP_ANYKEY; j++) {
             if (xinput_gamepad.wButtons & inputs_joy_p1[j].key) {
-                nokeyspressed = false;
+                lastkeypressed = inputs_joy_p1[j].key;
+
                 if (inputs_joy_p1[j].down) inputs_joy_p1[j].pressed = false;
                 else inputs_joy_p1[j].pressed = true;
+
                 inputs_joy_p1[j].down = true;
-                if (!inputs_joy_p1[INP_ANYKEY].down) inputs_joy_p1[INP_ANYKEY].pressed = true;
-                inputs_joy_p1[INP_ANYKEY].down = true;
             } else { 
                 inputs_joy_p1[j].down    = false;
                 inputs_joy_p1[j].pressed = false;
             }
         }
-
-        if (nokeyspressed) inputs_joy_p1[INP_ANYKEY].down = false;
     }
 }
 
@@ -383,29 +413,29 @@ LRESULT CALLBACK window_proc(HWND handle, UINT msg, WPARAM w_param, LPARAM l_par
             wglMakeCurrent(dev_context, gl_rendercontext);
             GetClientRect(handle, &client_rect);
             break;
-        }
-        case WM_QUIT:
-        case WM_CLOSE: 
-        case WM_DESTROY: {
+        } case WM_QUIT:
+          case WM_CLOSE: 
+          case WM_DESTROY: {
             gameon = false;
             wglMakeCurrent(NULL, NULL);
             wglDeleteContext(gl_rendercontext);
             DestroyWindow(handle);
             PostQuitMessage(0);
             return 0;
+        } case WM_KEYDOWN: {
+            lastkeypressed = w_param;
+            inputs_key_p1[INP_ANYKEY].pressed = true;
+            // if (inputs_key_p1[INP_ANYKEY].down)
+            //     inputs_key_p1[INP_ANYKEY].pressed = false;
+            // else inputs_key_p1[INP_ANYKEY].pressed = true;
+            // inputs_key_p1[INP_ANYKEY].down = true;
+            break;
         } case WM_MOVING: {
             if (!(curr_scene == &sc_game1p || curr_scene == &sc_title)) break;
             render_clear();
             char t[] = "PARA UN CACHO";
             text_render(WIN_WIDTH / 2 - (lstrlen(t) * text_spacingx) / 1.75, WIN_HEIGHT / 2 - text_spacingy / 2, t);
             render();
-            break;
-        } case WM_KEYDOWN: {
-            lastkeypressed = w_param;
-            inputs_key_p1[INP_ANYKEY].pressed = true;
-            for (uint8_t i = 0; i < INP_ANYKEY; i++) {
-                inputs_key_p1[i].pressed = w_param == inputs_key_p1[i].key;
-            }
             break;
         } case WM_TIMER: {
             timers[w_param] = true;

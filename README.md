@@ -30,7 +30,6 @@
 * ~~Rotación de piezas (y consecuentes cambios en la detección de colisión)~~
 * ~~Curva de dificultad~~
 * ~~Mejor detección de suma/resta~~
-* ~~Stack que crece cada 15 niveles~~
 * ~~Combos~~
 * ~~Texto, pantallas de título y game over~~
 * ~~Animación de operación~~
@@ -43,77 +42,86 @@
 * ~~Opciones de control~~
 * ~~Guardado de puntuación~~
 * ~~Cambiar GetMessage por PeekMessage (de otro modo, se puede stallear el juego machacando cualquier input o moviendo el mouse)~~
-* Opciones de framerate
-* Optimizar tiempos de carga de la música. Hay dos maneras:
-
-  * Aprender a usar su\_render de sointu con multithreading
-  * Usar su\_run\_vm (ost.asm, línea 196) con multithreading
-  * Portear la música a formato .xm y el engine de música a libxm
-* Optimización de RAM (probablemente mejore al mismo tiempo que los tiempos de carga de la música, aunque cambiar el modo de color a 8bit palettized tampoco vendría mal)
+* ~~Solucionar bug por el cual no cargan los gráficos en PCs más viejas~~
 * Soporte para mando
-* Tutorial
-* Indicador de cuántos puntos hiciste debajo del contador de puntuación
-* Números que salen disparados indicando el multiplicador de combos
-* Comprobar que el sistema de puntuación esté funcionando bien (todo da la cantidad de puntos que debería)
+
+  * Captura de input del mando
+  * Opciones de control
+  * Key repeat
 * Opciones de video
 
   * Vsync
-  * Resolución
-  * Pantalla completa
+  * Tamaño de la ventana (y consecuentemente, resolución)
 * Opciones de audio
 
   * Números más legibles de volumen
-  * Tamaño de buffer
-  * Sample rate
 * Opciones de idioma
 
   * Inglés
   * Español
-  * Francés
-  * Portugués
-  * Alemán
-* Pantalla de título más bonita
-* Fondo piola
-* Solucionar bug por el cual no cargan los gráficos en PCs más viejas
-* Optimizar input lag en PC de la Casita
-* Render batching
-* Optimización de tamaño
-* Resolución adaptativa (basada en la resolución de la computadora) y mipmaps
+* Portear la música a formato .xm y el engine de música a libxm
+* Tutorial (salteable) al inicio de cada partida
+* Indicador de cuántos puntos hiciste debajo del contador de puntuación
+* Números que salen disparados indicando el multiplicador de combos
+* Comprobar que el sistema de puntuación esté funcionando bien (todo da la cantidad de puntos que debería)
+* Retoques gráficos
+
+  * Pantalla de título más bonita
+  * Fondo piola
+  * Render batching
+  * Explosiones hechas de código random
 * Multijugador
 
 
 
-###### RELEASE 1.0
+###### RETOQUES FINALES PRE-RELEASE
+
+* Rediseño visual completo por L
+* Reducir el tamaño del búfer de audio a 16ms
+* Reducir el espacio de color a 8bit palletized
+* Cambiar block\_t de un *struct* a un *uint8\_t*, que indica el tipo de bloque (0, 1, 2, 3, -, borde izq, esquina izq, borde bajo, esquina der, borde der, bloque vacío, nada)
+
+  * El algoritmo de renderizado pasaría a usar ese *uint8\_t* como índice en una lookup table de punteros a metasprites (en la versión gráfica) o chars (en la versión de texto).
+  * De este modo, se puede separar más la lógica de renderizado de la lógica del juego, a la vez que se reduce el consumo de memoria (esto es lo menos importante, sería una reducción de menos de 1KB de todas formas).
+* Analizar el ejecutable con Cutter para encontrar las principales fuentes de bloat. Otras cosas que posiblemente ayuden:
+
+  * \-nostdlib
+  * \-nostdlib++
+  * Redefinir funciones de la librería estándar de C como macros a funciones de Windows
+  * Redefinir funciones de la librería estándar de C como macros a syscalls
+  * Reducir tamaño de lodepng
+  * Eliminar lodepng por completo y buscar una solución para los gráficos que no involucre PNGs
 
 
 
-* Build de 32 bits
-
-
-
-###### RELEASE 1.1
-
-
+###### RETOQUES POST-RELEASE
 
 * Build para Android
+* Build de 32 bits
+* Opciones de idioma
 
+  * Francés
+  * Portugués
+  * Alemán
+* Opciones de audio
 
-
-###### RELEASE 1.2
-
-
-
+  * Tamaño del búfer
+  * Sample rate
 * Build para Linux
+* Build para línea de comandos de Windows
+* Build para línea de comandos de Linux
 
 
 
 ##### OPTIMIZACIÓN DE TAMAÑO
 
+*(Los números a continuación son aproximados y sujetos a cambio)*
 
 
-Presupuesto de tamaño para sprites	 	8KB
 
-Presupuesto de tamaño para música		8KB
+Presupuesto de tamaño para sprites	 	4KB
+
+Presupuesto de tamaño para música		12KB
 
 Presupuesto de tamaño para código		16KB
 
@@ -123,14 +131,13 @@ Presupuesto de tamaño total 			32KB
 
 
 
-*(Los números a continuación son aproximados)*
-
 * Spritesheet 				agrega 	8KB
 * Animación de explosión 			agrega 	2KB
 * Lodepng 				agrega 	100KB (gran parte debe ser la librería estándar de C, probar sacando eso primero)
 * Opciones de control 			agrega 	1KB
 * Archivo de recursos sumatoria.rc 	agrega 	4KB
 * Chequeo de inputs de mando		agrega  1KB
+* Unificar inputs de mando y teclado	agrega	28KB
 * ~~-DLODEPNG\_NO\_COMPILE\_ZLIB 		quita 	8KB~~ (la imagen no carga sin esto)
 * Cambiar la rotación por flippeo 	quita	1KB
 * \-DLODEPNG\_NO\_COMPILE\_ENCODER 		quita 	17KB
@@ -139,6 +146,8 @@ Presupuesto de tamaño total 			32KB
 
 
 ##### OPTIMIZACIÓN DE RAM
+
+*(Los números a continuación son aproximados y sujetos a cambio)*
 
 
 
@@ -157,8 +166,6 @@ RAM usada por Windows para crear una ventana	1MB
 Presupuesto de RAM total			11.032MB
 
 
-
-*(Los números a continuación son aproximados)*
 
 * Música en Sointu 			agrega 	80MB (se van sumando progresivamente durante el runtime)
 * Gráficos 				agrega 	13MB

@@ -74,9 +74,9 @@ void sc_game1p() {
 
         gamestate_update(game1p);
         game_render(&game1p);
-        #ifdef DEBUG
-        cmd_render(&game1p);
-        #endif // DEBUG
+        // #ifdef DEBUG
+        // cmd_render(&game1p);
+        // #endif // DEBUG
     }
 }
 
@@ -102,7 +102,7 @@ static uintptr_t piece_fall(game_t* g) {
         else piece_movedir.y = 1;
     }
 
-    if      (INP_P1_LEFT_PRESSED && space_tomove(g, -1, 0)) piece_movedir.x = -1;
+    if      (INP_P1_LEFT_PRESSED  && space_tomove(g, -1, 0)) piece_movedir.x = -1;
     else if (INP_P1_RIGHT_PRESSED && space_tomove(g, 1,  0)) piece_movedir.x = 1;
 
     if (piece_movedir.x != 0 || piece_movedir.y != 0) {

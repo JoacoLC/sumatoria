@@ -60,10 +60,6 @@ typedef struct {
 } quadtiny_t;
 
 typedef struct {
-    // TODO: Change visual from char to char* so the
-    // \0 character at the end prevents an odd visual bug
-    // where text_render() renders random bullshit in memory
-    // past the actual visual for the block.
 	char          visual;
 	uint8_t       val;
 	metasprite_t* msprite;

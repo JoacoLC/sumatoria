@@ -200,7 +200,8 @@ void menucontrol_render(menu_t* m) {
     menu_render(m);
     for (int i = 0; i < m->item_amount; i++) {
         // text_render(CELL_SIZE * 5, CELL_SIZE * i, &inputs_key_p1[i].name);
-        number_render(CELL_SIZE * 5, CELL_SIZE * i, 4, inputs_key_p1[i].key);
+        number_render(CELL_SIZE * 5, CELL_SIZE * i,  4, inputs_key_p1[i].key);
+        number_render(CELL_SIZE * 5, CELL_SIZE * i + CELL_SIZE / 2, 4, inputs_joy_p1[i].key);
     }
     
     render();
@@ -246,12 +247,21 @@ void menu_selectcontrol() {
 }
 
 void menu_changecontrol() {
-    if (INP_P1_ANYKEY_PRESSED) {
+    if (inputs_key_p1[INP_ANYKEY].pressed) {
         bool key_already_used = false;
         for (int8_t i = 0; i < INPUTS_AMT - 1; i++) {
             if (inputs_key_p1[i].key == lastkeypressed) key_already_used = true; 
         }
         if (!key_already_used) inputs_key_p1[curr_menu->curr_item].key = lastkeypressed;
+        curr_menu->items[curr_menu->curr_item].action = &menu_selectcontrol;
+    }
+
+    if (inputs_joy_p1[INP_ANYKEY].pressed) {
+        bool key_already_used = false;
+        for (int8_t i = 0; i < INPUTS_AMT - 1; i++) {
+            if (inputs_joy_p1[i].key == lastjoypressed) key_already_used = true; 
+        }
+        if (!key_already_used) inputs_joy_p1[curr_menu->curr_item].key = lastjoypressed;
         curr_menu->items[curr_menu->curr_item].action = &menu_selectcontrol;
     }
 }
