@@ -1,7 +1,7 @@
 #ifndef TIMER_H_INCLUDED
 #define TIMER_H_INCLUDED
 
-#define TIMERS_AMT 21
+#define TIMERS_AMT 27
 
 #define TIMER_P1PIECEFALL           0
 #define TIMER_P2PIECEFALL           1
@@ -24,9 +24,16 @@
 #define TIMER_P1EXPLOSION          18
 #define TIMER_FLASHTEXT            19
 #define TIMER_LOADMUSIC            20
+#define TIMER_P1LEFTKEYREPEAT      21
+#define TIMER_P1DOWNKEYREPEAT      22
+#define TIMER_P1RIGHTKEYREPEAT     23
+#define TIMER_P1LEFTJOYREPEAT      24
+#define TIMER_P1DOWNJOYREPEAT      25
+#define TIMER_P1RIGHTJOYREPEAT     26
 
-#define BLOCKFALLSPEED 25
-#define OPERATIONSPEED 75
+#define KEYREPEAT_TIME  125
+#define BLOCKFALLSPEED  25
+#define OPERATIONSPEED  75
 
 
 bool timers[TIMERS_AMT];

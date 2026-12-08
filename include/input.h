@@ -9,7 +9,7 @@ typedef struct {
 	uintptr_t key;
 	bool 	  pressed;
 	bool	  down;
-	uint8_t	  repeat_timer;
+	uintptr_t repeat_timer;
 	char  	  name;
 } input_t;
 

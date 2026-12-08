@@ -306,6 +306,10 @@ void inputs_init() {
 	inputs_key_p1[INP_ACTION1].key = VK_SPACE;
 	inputs_key_p1[INP_ACTION2].key = VK_BACK;
 
+	inputs_key_p1[INP_LEFT].repeat_timer  = TIMER_P1LEFTKEYREPEAT;
+	inputs_key_p1[INP_DOWN].repeat_timer  = TIMER_P1DOWNKEYREPEAT;
+	inputs_key_p1[INP_RIGHT].repeat_timer = TIMER_P1RIGHTKEYREPEAT;
+
 	for (int8_t i = 0; i < INPUTS_AMT; i++) {
     	if (!keyname_get(inputs_key_p1[i].key, &inputs_key_p1[i].name)) {
 		}
@@ -326,6 +330,10 @@ void inputs_init() {
 	inputs_joy_p1[INP_RIGHT].key   = XINPUT_GAMEPAD_DPAD_RIGHT;
 	inputs_joy_p1[INP_ACTION1].key = XINPUT_GAMEPAD_A;
 	inputs_joy_p1[INP_ACTION2].key = XINPUT_GAMEPAD_X;
+
+	inputs_joy_p1[INP_LEFT].repeat_timer  = TIMER_P1LEFTJOYREPEAT;
+	inputs_joy_p1[INP_DOWN].repeat_timer  = TIMER_P1DOWNJOYREPEAT;
+	inputs_joy_p1[INP_RIGHT].repeat_timer = TIMER_P1RIGHTJOYREPEAT;
 }
 
 void events_chk() {
@@ -347,12 +355,20 @@ void events_chk() {
     for (uint8_t j = 0; j < INP_ANYKEY; j++) {
         if (GetKeyState(inputs_key_p1[j].key) & KEY_DOWN_MASK) {
             if (inputs_key_p1[j].down) inputs_key_p1[j].pressed = false;
-            else inputs_key_p1[j].pressed = true;
+            else { 
+                inputs_key_p1[j].pressed = true;
+            }
 
             inputs_key_p1[j].down = true;
         } else { 
             inputs_key_p1[j].down    = false;
             inputs_key_p1[j].pressed = false;
+        }
+
+        if (j >= INP_LEFT && j <= INP_DOWN) {
+            if (inputs_key_p1[j].pressed) timer_set(inputs_key_p1[j].repeat_timer, KEYREPEAT_TIME);
+            if (!inputs_key_p1[j].down)   timer_kill(inputs_key_p1[j].repeat_timer);
+            if (timers[inputs_key_p1[j].repeat_timer]) inputs_key_p1[j].pressed = true;
         }
 
         // #ifdef DEBUG
@@ -376,6 +392,7 @@ void events_chk() {
         } else { 
             inputs_joy_p1[INP_ANYKEY].down = false;
         }
+
         for (uint8_t j = 0; j < INP_ANYKEY; j++) {
             if (xinput_gamepad.wButtons & inputs_joy_p1[j].key) {
                 lastkeypressed = inputs_joy_p1[j].key;
@@ -387,6 +404,12 @@ void events_chk() {
             } else { 
                 inputs_joy_p1[j].down    = false;
                 inputs_joy_p1[j].pressed = false;
+            }
+
+            if (j >= INP_LEFT && j <= INP_DOWN) {
+                if (inputs_joy_p1[j].pressed) timer_set(inputs_joy_p1[j].repeat_timer, KEYREPEAT_TIME);
+                if (!inputs_joy_p1[j].down)   timer_kill(inputs_joy_p1[j].repeat_timer);
+                if (timers[inputs_joy_p1[j].repeat_timer]) inputs_joy_p1[j].pressed = true;
             }
         }
     }
