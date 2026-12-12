@@ -3,6 +3,9 @@
 
 void sc_title() {
     music_play(MUSIC_SONG1_START);
+
+    glBindTexture(GL_TEXTURE_2D, spritesheet.name);
+    
     const char title[]        = "SUMATORIA";
     const char prompt[]       = "APRETA CUALQUIER TECLA";
     const char m_puntuacion[] = "MEJOR PUNTUACION:";

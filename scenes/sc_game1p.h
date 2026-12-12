@@ -24,6 +24,8 @@ static void cmd_render(game_t*);
 #define gamestate_update(game) game.state = (game_state_t)game.state(&game)
 
 void sc_game1p() {
+    timer_set(TIMER_BACKGROUNDUPDATE, 32);
+    timer_set(TIMER_RENDER, 16);
     game_t game1p = {
         .level      = 0,
         .fall_speed = FALLSPEED_MAX,
@@ -73,7 +75,7 @@ void sc_game1p() {
         }
 
         gamestate_update(game1p);
-        game_render(&game1p);
+        if(timers[TIMER_RENDER]) game_render(&game1p);
         // #ifdef DEBUG
         // cmd_render(&game1p);
         // #endif // DEBUG
@@ -322,6 +324,35 @@ static uintptr_t check_combostillgoing(game_t* g) {
 
 static void game_render(game_t* g) {
     render_clear();
+    
+    glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+    glBindTexture(GL_TEXTURE_2D, background.name);
+
+    if (timers[TIMER_BACKGROUNDUPDATE]) for (int i = 1; i < (BACKGROUND_W * BACKGROUND_H) * 4; i++) {
+        if (background.tex[i] > 164) background.tex[i] = 255;
+        background.tex[i] += background.tex[i+2];
+        if (background.tex[i] < 128) background.tex[i] = 0;
+    }
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, BACKGROUND_W, BACKGROUND_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);
+
+    glTranslatef(0.0, 0.0, 0.0);
+
+    glColor3f(0.35, 0.1, 0.45);
+
+    glBegin(GL_QUADS);
+        glTexCoord2f(0.0, 0.0);
+        glVertex2f(0.0, 0.0);
+        glTexCoord2f(0.0, 1.0);
+        glVertex2f(0.0, WIN_HEIGHT);
+        glTexCoord2f(1.0, 1.0);
+        glVertex2f(WIN_WIDTH, WIN_HEIGHT);
+        glTexCoord2f(1.0, 0.0);
+        glVertex2f(WIN_WIDTH, 0.0);
+    glEnd();
+
+    glBindTexture(GL_TEXTURE_2D, spritesheet.name);
 
     text_spacingx = CELL_SIZE / 2;
     text_spacingy = CELL_SIZE / 2;

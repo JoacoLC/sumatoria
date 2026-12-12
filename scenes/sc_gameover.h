@@ -2,6 +2,8 @@
 #define SC_GAMEOVER_H_INCLUDED
 
 void sc_gameover() {
+	glBindTexture(GL_TEXTURE_2D, spritesheet.name);
+	
 	const char que_mal[]      = "QUE MAL!";
 	const char puntuacion[]   = "PUNTUACION:";
 	const char m_puntuacion[] = "MEJOR PUNTUACION:";

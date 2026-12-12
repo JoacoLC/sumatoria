@@ -23,11 +23,14 @@
 #include "print.h"
 #include "random.h"
 #include "deltatime.h"
-#include "sumatoria_gl.h"
 #ifdef SOINTU
 #include "ost.h"
 #endif // SOINTU
+#ifdef USING_LIBXM
+#include "libxm/xm.c"
+#endif // USING_LIBXM
 #include "sound.h"
+#include "sumatoria_gl.h"
 #include "game.h"
 #include "scenes.h"
 
@@ -97,13 +100,6 @@ void messagebox(const char* title, const char* msg) {
 #endif
 
 sample_t audio_buffer[BUFFER_LENGTH];
-// #ifdef SOINTU
-// int      render_time;
-// int      render_samples;
-// Synth    render_synth = {
-//     .RandSeed = 1
-// };
-// #endif // SOINTU
 
 WAVEFORMATEX wave_format = {
 #ifdef SOINTU
@@ -113,7 +109,7 @@ WAVEFORMATEX wave_format = {
         .wFormatTag = WAVE_FORMAT_PCM,
     #endif // SU_SAMPLE_FLOAT
 #else
-    .wFormatTag = WAVE_FORMAT_IEEE_FLOAT
+    .wFormatTag      = WAVE_FORMAT_IEEE_FLOAT,
 #endif // SOINTU
     .nChannels       = CHANNEL_COUNT,
 	.nSamplesPerSec  = SAMPLE_RATE,
@@ -150,13 +146,15 @@ LPVOID              sfx_bufstart;
 DWORD               sfx_bufsize;
 DWORD               audio_whereplaycursor;
 
+#ifdef USING_LIBXM
+xm_context_t* module_context;
+#endif // USING_LIBXM
+
 void sound_init() {
     #ifdef SOINTU
         #ifdef SU_LOAD_GMDLS
         su_load_gmdls();
         #endif // SU_LOAD_GMDLS
-        // render_samples = SU_SAMPLES_PER_PATTERN * SU_CHANNEL_COUNT;
-        // render_time    = 0xffffffff;
 
         CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)su_render_song, audio_buffer, 0, NULL);
         
@@ -171,6 +169,30 @@ void sound_init() {
         
         timer_kill(TIMER_LOADMUSIC);
     #endif // SOINTU
+    #ifdef USING_LIBXM
+        FILE* module = fopen("sfx/jt_pools.xm", "rb");
+        if (module == NULL) messagebox(noooo, "No se pudo abrir la musica. :(");
+
+        fseek(module, 0, SEEK_END);
+        const uint32_t module_length = ftell(module);
+        rewind(module);
+
+        uint8_t module_filestream[module_length];
+        fread(module_filestream, (size_t)module_length, 1, module);
+
+        fclose(module);
+
+        xm_prescan_data_t module_prescandata;
+        xm_prescan_module(module_filestream, module_length, module_prescandata);
+        const uint32_t module_ctxsize = xm_size_for_context(module_prescandata);
+        uint8_t module_buffer[module_ctxsize];
+        module_context = xm_create_context (
+            module_buffer,
+            module_prescandata,
+            module_filestream,
+            module_length
+        );
+    #endif // USING_LIBXM
 
     DirectSoundCreate(NULL, &direct_sound, NULL);
 	IDirectSound_SetCooperativeLevel(direct_sound, win_handle, DSSCL_PRIORITY);
@@ -204,6 +226,43 @@ void sound_init() {
         text_render(0, CELL_SIZE * 2, "TEMONES OK");
         render();
     }
+
+    background.tex = (unsigned char*)audio_buffer;
+
+    texture_free(&background);
+	#ifdef DEBUG
+	printf("texture_free(&background);\n");
+	gl_errorget();
+	#endif // DEBUG
+	
+	glGenTextures(1, &background.name);
+	#ifdef DEBUG
+	printf("glGenTextures(1, &background.name);\n");
+	gl_errorget();
+	#endif // DEBUG
+	
+	glBindTexture(GL_TEXTURE_2D, background.name);
+	#ifdef DEBUG
+	printf("glBindTexture(GL_TEXTURE_2D, background.name);\n");
+	gl_errorget();
+	#endif // DEBUG
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	#ifdef DEBUG
+	printf("glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);\n");
+	gl_errorget();
+	#endif // DEBUG
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	#ifdef DEBUG
+	printf("glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);\n");
+	gl_errorget();
+	#endif // DEBUG
+	
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, BACKGROUND_W, BACKGROUND_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);
+	#ifdef DEBUG
+	printf("glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, WIN_WIDTH, WIN_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);\n");
+	gl_errorget();
+	#endif // DEBUG
 }
 
 DWORD    write_cursor;
@@ -225,6 +284,7 @@ DWORD WINAPI sound_proc(LPVOID parameter) {
 
     while (true) {
         IDirectSoundBuffer_GetCurrentPosition(music_buffer, &play_cursor, &write_cursor);
+        #ifdef SOINTU
         memcpy (
             (int8_t*)music_bufstart + write_cursor,
             &audio_buffer[(PATTERN(pattern_n) + write_cursor) / SAMPLE_SIZE],
@@ -236,9 +296,11 @@ DWORD WINAPI sound_proc(LPVOID parameter) {
         }
 
         write_cursor_last = write_cursor;
+        #endif // SOINTU
     }
 
     IDirectSoundBuffer_Unlock(music_buffer, &music_bufstart, music_bufsize, NULL, 0);
+
     return DS_OK;
 }
 

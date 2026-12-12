@@ -15,6 +15,9 @@
 
 #define SPRITESHEET_DIV 12.0
 
+#define BACKGROUND_W 256
+#define BACKGROUND_H 512
+
 #ifdef UNICODE
 	#define SIDE_BORDER	 '║'
 	#define LOW_BORDER	 '═'

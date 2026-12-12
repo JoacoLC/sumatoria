@@ -17,6 +17,7 @@ const unsigned char spritesheet_embed[] = {
 };
 
 texture_t spritesheet;
+texture_t background;
 
 void gl_errorget();
 

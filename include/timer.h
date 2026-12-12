@@ -1,7 +1,7 @@
 #ifndef TIMER_H_INCLUDED
 #define TIMER_H_INCLUDED
 
-#define TIMERS_AMT 27
+#define TIMERS_AMT 29
 
 #define TIMER_P1PIECEFALL           0
 #define TIMER_P2PIECEFALL           1
@@ -30,8 +30,10 @@
 #define TIMER_P1LEFTJOYREPEAT      24
 #define TIMER_P1DOWNJOYREPEAT      25
 #define TIMER_P1RIGHTJOYREPEAT     26
+#define TIMER_BACKGROUNDUPDATE     27
+#define TIMER_RENDER               28
 
-#define KEYREPEAT_TIME  125
+#define KEYREPEAT_TIME  200
 #define BLOCKFALLSPEED  25
 #define OPERATIONSPEED  75
 

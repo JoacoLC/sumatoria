@@ -97,6 +97,8 @@ menu_t menu_control = {
 menu_t* curr_menu;
 
 void sc_optmenu() {
+    glBindTexture(GL_TEXTURE_2D, spritesheet.name);
+    
     curr_menu = &menu_main;
 
     text_spacingy = CELL_SIZE / 2;
@@ -230,8 +232,8 @@ void menu_musicvolume() {
 
 void menu_sfxvolume() {
     sfx_getvolume();
-    if      (INP_P1_LEFT_PRESSED) sfx_setvolume(sfx_volume - 50);
-    else if (INP_P1_RIGHT_PRESSED) sfx_setvolume(sfx_volume + 50);
+    if      (INP_P1_LEFT_PRESSED) sfx_setvolume(sfx_volume - 250);
+    else if (INP_P1_RIGHT_PRESSED) sfx_setvolume(sfx_volume + 250);
 }
 
 void menu_gotocontrols() {
