@@ -43,11 +43,24 @@
 * ~~Guardado de puntuación~~
 * ~~Cambiar GetMessage por PeekMessage (de otro modo, se puede stallear el juego machacando cualquier input o moviendo el mouse)~~
 * ~~Solucionar bug por el cual no cargan los gráficos en PCs más viejas~~
-* Soporte para mando
+* ~~Soporte para mando~~
 
-  * Captura de input del mando
-  * Opciones de control
-  * Key repeat
+  * ~~Captura de input del mando~~
+  * ~~Opciones de control~~
+  * ~~Key repeat~~
+* Retoques gráficos
+
+  * ~~Fondo piola~~
+  * Render batching
+  * Pantalla de título más bonita
+  * Explosiones hechas de código random
+* Solucionar input lag en PC de la Casita
+
+  * Probar 3 versiones anteriores y ver cuándo apareció el problema
+* Que se use Enter para confirmar en los menúes, en vez de espacio
+* Que las pantallas de título y game over usen un menú
+* Que el - en los menúes parpadee
+* Portear la música a formato .xm y el engine de música a libxm
 * Opciones de video
 
   * Vsync
@@ -55,21 +68,16 @@
 * Opciones de audio
 
   * Números más legibles de volumen
+  * Flechas a los costados de los números, que indiquen como subir y bajar el volumen
+  * Opciones para activar y desactivar la música y los efectos directamente
 * Opciones de idioma
 
   * Inglés
   * Español
-* Portear la música a formato .xm y el engine de música a libxm
 * Tutorial (salteable) al inicio de cada partida
 * Indicador de cuántos puntos hiciste debajo del contador de puntuación
 * Números que salen disparados indicando el multiplicador de combos
 * Comprobar que el sistema de puntuación esté funcionando bien (todo da la cantidad de puntos que debería)
-* Retoques gráficos
-
-  * Pantalla de título más bonita
-  * Fondo piola
-  * Render batching
-  * Explosiones hechas de código random
 * Multijugador
 
 
@@ -138,6 +146,7 @@ Presupuesto de tamaño total 			32KB
 * Archivo de recursos sumatoria.rc 	agrega 	4KB
 * Chequeo de inputs de mando		agrega  1KB
 * Unificar inputs de mando y teclado	agrega	28KB
+* Fondo animado			agrega  1KB
 * ~~-DLODEPNG\_NO\_COMPILE\_ZLIB 		quita 	8KB~~ (la imagen no carga sin esto)
 * Cambiar la rotación por flippeo 	quita	1KB
 * \-DLODEPNG\_NO\_COMPILE\_ENCODER 		quita 	17KB

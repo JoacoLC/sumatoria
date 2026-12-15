@@ -16,16 +16,17 @@ typedef struct {
 uintptr_t lastkeypressed;
 uintptr_t lastjoypressed;
 
-#define INPUTS_AMT 8
-
-#define INP_PAUSE 	0
-#define INP_UP    	1
-#define INP_LEFT  	2
-#define INP_RIGHT 	3
-#define INP_DOWN  	4
-#define INP_ACTION1 5
-#define INP_ACTION2 6
-#define INP_ANYKEY  7
+enum inputs_e {
+	INP_PAUSE = 0,
+	INP_UP,
+	INP_LEFT,
+	INP_RIGHT,
+	INP_DOWN,
+	INP_ACTION1,
+	INP_ACTION2,
+	INP_ANYKEY,
+	INPUTS_AMT
+};
 
 input_t inputs_key_p1[INPUTS_AMT];
 input_t inputs_joy_p1[INPUTS_AMT];

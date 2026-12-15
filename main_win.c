@@ -70,6 +70,8 @@ int WINAPI WinMain(HINSTANCE currinst_hnd, HINSTANCE previnst_hnd, PSTR cmd_args
         NULL          // Additional application data
     );
 
+    scorefile = fopen("hiscore", "r+");
+
     graphics_init();
     seed_set();
     score_init();
@@ -227,42 +229,44 @@ void sound_init() {
         render();
     }
 
-    background.tex = (unsigned char*)audio_buffer;
+    #ifdef ANIM_BACKGROUND
+        background.tex = (unsigned char*)audio_buffer;
 
-    texture_free(&background);
-	#ifdef DEBUG
-	printf("texture_free(&background);\n");
-	gl_errorget();
-	#endif // DEBUG
-	
-	glGenTextures(1, &background.name);
-	#ifdef DEBUG
-	printf("glGenTextures(1, &background.name);\n");
-	gl_errorget();
-	#endif // DEBUG
-	
-	glBindTexture(GL_TEXTURE_2D, background.name);
-	#ifdef DEBUG
-	printf("glBindTexture(GL_TEXTURE_2D, background.name);\n");
-	gl_errorget();
-	#endif // DEBUG
+        texture_free(&background);
+        #ifdef DEBUG
+        printf("texture_free(&background);\n");
+        gl_errorget();
+        #endif // DEBUG
+        
+        glGenTextures(1, &background.name);
+        #ifdef DEBUG
+        printf("glGenTextures(1, &background.name);\n");
+        gl_errorget();
+        #endif // DEBUG
+        
+        glBindTexture(GL_TEXTURE_2D, background.name);
+        #ifdef DEBUG
+        printf("glBindTexture(GL_TEXTURE_2D, background.name);\n");
+        gl_errorget();
+        #endif // DEBUG
 
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	#ifdef DEBUG
-	printf("glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);\n");
-	gl_errorget();
-	#endif // DEBUG
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	#ifdef DEBUG
-	printf("glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);\n");
-	gl_errorget();
-	#endif // DEBUG
-	
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, BACKGROUND_W, BACKGROUND_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);
-	#ifdef DEBUG
-	printf("glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, WIN_WIDTH, WIN_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);\n");
-	gl_errorget();
-	#endif // DEBUG
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        #ifdef DEBUG
+        printf("glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);\n");
+        gl_errorget();
+        #endif // DEBUG
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        #ifdef DEBUG
+        printf("glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);\n");
+        gl_errorget();
+        #endif // DEBUG
+        
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, BACKGROUND_W, BACKGROUND_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);
+        #ifdef DEBUG
+        printf("glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, WIN_WIDTH, WIN_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);\n");
+        gl_errorget();
+        #endif // DEBUG
+    #endif // ANIM_BACKGROUND
 }
 
 DWORD    write_cursor;
@@ -403,7 +407,7 @@ void events_chk() {
     inputs_joy_p1[INP_ANYKEY].pressed = false;
     for (uint8_t i = 0; i < TIMERS_AMT; i++) timers[i] = false;
 
-    while (PeekMessage(&_msg, NULL, 0, 0, PM_REMOVE) > 0) {
+    if (GetMessage(&_msg, NULL, 0, 0) > 0) {
         TranslateMessage(&_msg);
         DispatchMessage(&_msg);
     }

@@ -13,4 +13,3 @@
 #define GRID_HEIGHT 20
 
 #endif // GAMEINFO_H_INCLUDED
-

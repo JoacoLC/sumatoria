@@ -40,10 +40,10 @@ typedef struct {
 } texture_t;
 
 typedef struct {
-	unsigned startx :4;
-	unsigned starty :4;
-	unsigned endx   :4;
-	unsigned endy   :4;
+	float startx;
+	float starty;
+	float endx;
+	float endy;
 } rect_t;
 
 typedef struct {

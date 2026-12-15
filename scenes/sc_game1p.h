@@ -24,8 +24,9 @@ static void cmd_render(game_t*);
 #define gamestate_update(game) game.state = (game_state_t)game.state(&game)
 
 void sc_game1p() {
-    timer_set(TIMER_BACKGROUNDUPDATE, 32);
-    timer_set(TIMER_RENDER, 16);
+    #ifdef ANIM_BACKGROUND
+    timer_set(TIMER_BACKGROUNDUPDATE, 64);
+    #endif // ANIM_BACKGROUND
     game_t game1p = {
         .level      = 0,
         .fall_speed = FALLSPEED_MAX,
@@ -61,7 +62,7 @@ void sc_game1p() {
     piece_new(&game1p);
 
     while (game1p.on) {
-        hi_score_update();
+        events_chk();
         if (!gameon) {
             game1p.on  = false;
             curr_scene = &sc_gameover;
@@ -75,7 +76,7 @@ void sc_game1p() {
         }
 
         gamestate_update(game1p);
-        if(timers[TIMER_RENDER]) game_render(&game1p);
+        game_render(&game1p);
         // #ifdef DEBUG
         // cmd_render(&game1p);
         // #endif // DEBUG
@@ -83,8 +84,6 @@ void sc_game1p() {
 }
 
 static uintptr_t piece_fall(game_t* g) {
-    events_chk();
-
     position_t piece_movedir = {0, 0};
 
     if (space_tomove(g, 0, 1)) {
@@ -114,11 +113,9 @@ static uintptr_t piece_fall(game_t* g) {
     piece_move(&g->piece, piece_movedir.x, piece_movedir.y);
 
     if (INP_P1_ACTION1_PRESSED)  {
-        if (piece_rotate(g, LEFT)) sfx_play(SFX_ROTATION, SONG_LENGTH_MS(1));
+        piece_flip(&g->piece);
+        sfx_play(SFX_ROTATION, SONG_LENGTH_MS(1));
     }
-    // if (INP_P1_ACTION2_PRESSED) {
-    //     if (piece_rotate(g, INP_RIGHT)) sfx_play(SFX_ROTATION, SONG_LENGTH_MS(1));
-    // }
 
     if (timers[TIMER_P1PIECELOCK]) {
         sfx_play(SFX_PIECELOCK, SONG_LENGTH_MS(1));
@@ -129,7 +126,6 @@ static uintptr_t piece_fall(game_t* g) {
         g->playarea[g->piece.sideblock1_pos.y][g->piece.sideblock1_pos.x] = g->piece.sideblock1;
         g->playarea[g->piece.centerblock_pos.y][g->piece.centerblock_pos.x] = g->piece.centerblock;
         g->playarea[g->piece.sideblock2_pos.y][g->piece.sideblock2_pos.x] = g->piece.sideblock2;
-        playfield_raise(g);
         timer_set(TIMER_P1BLOCKFALL, BLOCKFALLSPEED);
         return (uintptr_t)&blocks_fall;
     }
@@ -170,6 +166,7 @@ static uintptr_t operation_calc(game_t* g) {
 
             // The bigger the eliminated number, the bigger the score.
             score += (g->playarea[y][x].val * 10) * g->combo;
+            hi_score_update();
             next_level(g);
         }
 
@@ -187,8 +184,6 @@ static uintptr_t operation_calc(game_t* g) {
 }
 
 static uintptr_t operation_anim(game_t* g) {
-    events_chk();
-
     if (timers[TIMER_P1CLEARNUM]) {
         sfx_play(SFX_OPERATION, SONG_LENGTH_MS(1));
         for (int i = 0; i < g->operations_done; i++) {
@@ -223,8 +218,6 @@ static uintptr_t operation_anim(game_t* g) {
 static uintptr_t explosion_anim(game_t* g) {
     #define GRAVITY 10
     #define EXPLOSIONSPEED 200
-
-    events_chk();
 
     if (timers[TIMER_P1REMOVEZERO]) {
         for (int i = 0; i < g->operations_done; i++) if (g->operationinfo[i].result == 0) {
@@ -281,7 +274,6 @@ static uintptr_t explosion_anim(game_t* g) {
 
 static uintptr_t blocks_fall(game_t* g) {        
     bool blocks_falling = false;
-    events_chk();
     
     if (timers[TIMER_P1BLOCKFALL]) {
         for (int8_t x = PLAYAREA_XSTART; x <= PLAYAREA_XEND; x++) for (int8_t y = PLAYAREA_YEND; y >= PLAYAREA_YSTART; y--) {
@@ -323,53 +315,91 @@ static uintptr_t check_combostillgoing(game_t* g) {
 }
 
 static void game_render(game_t* g) {
+    #ifdef ANIM_BACKGROUND
+        for (int i = 1; i < (BACKGROUND_W * BACKGROUND_H) * 4; i++) {
+            if (background.tex[i] > 200) background.tex[i] = 255;
+            background.tex[i] += background.tex[i+2];
+            if (background.tex[i] < 164) background.tex[i] = 0;
+        }
+    #endif // ANIM_BACKGROUND
+    
     render_clear();
     
-    glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-    glBindTexture(GL_TEXTURE_2D, background.name);
+    #ifdef ANIM_BACKGROUND
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+        glBindTexture(GL_TEXTURE_2D, background.name);
 
-    if (timers[TIMER_BACKGROUNDUPDATE]) for (int i = 1; i < (BACKGROUND_W * BACKGROUND_H) * 4; i++) {
-        if (background.tex[i] > 164) background.tex[i] = 255;
-        background.tex[i] += background.tex[i+2];
-        if (background.tex[i] < 128) background.tex[i] = 0;
-    }
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, BACKGROUND_W, BACKGROUND_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, BACKGROUND_W, BACKGROUND_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, background.tex);
+        glTranslatef(0.0, 0.0, 0.0);
 
-    glTranslatef(0.0, 0.0, 0.0);
+        glColor3f(0.5, 0.1, 0.4);
 
-    glColor3f(0.35, 0.1, 0.45);
+        glBegin(GL_QUADS);
+            glTexCoord2f(0.0, 0.0);
+            glVertex2f(0.0, 0.0);
+            glTexCoord2f(0.0, 1.0);
+            glVertex2f(0.0, WIN_HEIGHT);
+            glTexCoord2f(1.0, 1.0);
+            glVertex2f(WIN_WIDTH, WIN_HEIGHT);
+            glTexCoord2f(1.0, 0.0);
+            glVertex2f(WIN_WIDTH, 0.0);
+        glEnd();
 
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0, 0.0);
-        glVertex2f(0.0, 0.0);
-        glTexCoord2f(0.0, 1.0);
-        glVertex2f(0.0, WIN_HEIGHT);
-        glTexCoord2f(1.0, 1.0);
-        glVertex2f(WIN_WIDTH, WIN_HEIGHT);
-        glTexCoord2f(1.0, 0.0);
-        glVertex2f(WIN_WIDTH, 0.0);
-    glEnd();
-
-    glBindTexture(GL_TEXTURE_2D, spritesheet.name);
+        glBindTexture(GL_TEXTURE_2D, spritesheet.name);
+    #endif // ANIM_BACKGROUND
 
     text_spacingx = CELL_SIZE / 2;
     text_spacingy = CELL_SIZE / 2;
     
-    for (uint8_t y = 0; y < PLAYAREA_H; y++) for (uint8_t x = 0; x < PLAYAREA_W; x++) {
-        metasprite_render (
-            g->playarea[y][x].msprite,
-            x * CELL_SIZE,
-            y * CELL_SIZE,
-            CELL_SIZE
-        );
-        metasprite_render (
-            g->playarea[y][x].msprite_txt,
-            x * CELL_SIZE + CELL_SIZE / 4,
-            y * CELL_SIZE + CELL_SIZE / 4,
-            CELL_SIZE / 2
-        );
+    // glLoadIdentity();
+    // glTranslatef(0.0, 0.0, 0.0);
+    
+    // int8_t currblock_x;
+    // int8_t currblock_y;
+    // int8_t currarea;
+
+    // Loop iterates through every 16x16 block of the background.
+    for (uint8_t y = 0; y < PLAYAREA_H; y++) {
+        // glBegin(GL_QUAD_STRIP);
+            for (uint8_t x = 0; x < PLAYAREA_W; x++) {
+                // // Get the position in g->playarea that corresponds to the current 16x16 block.
+                // currblock_x = x/2;
+                // currblock_y = y/2;
+
+                // // Get the area of the spritesheet we should render.
+                // // Equivalent to:
+                // //      currarea = x%2;
+                // //      if (y%2) currarea += 2;
+                // currarea = x%2 + (2 * (y%2));
+
+                // glColor3f (
+                //     g->playarea[currblock_y][currblock_x].msprite->color3f[0],
+                //     g->playarea[currblock_y][currblock_x].msprite->color3f[1],
+                //     g->playarea[currblock_y][currblock_x].msprite->color3f[2]
+                // );
+
+                // glTexCoord2f(g->playarea[currblock_y][currblock_x].msprite->areas[currarea].startx, g->playarea[currblock_y][currblock_x].msprite->areas[currarea].starty);
+                // glVertex2f(x * CELL_SIZE /2, y * CELL_SIZE /2);
+                // glTexCoord2f(g->playarea[currblock_y][currblock_x].msprite->areas[currarea].startx, g->playarea[currblock_y][currblock_x].msprite->areas[currarea].endy);
+                // glVertex2f(x * CELL_SIZE /2, y * CELL_SIZE /2 + CELL_SIZE / 2);
+
+                    metasprite_render (
+                        g->playarea[y][x].msprite,
+                        x * CELL_SIZE,
+                        y * CELL_SIZE,
+                        CELL_SIZE
+                    );
+                    metasprite_render (
+                        g->playarea[y][x].msprite_txt,
+                        x * CELL_SIZE + CELL_SIZE / 4,
+                        y * CELL_SIZE + CELL_SIZE / 4,
+                        CELL_SIZE / 2
+                    );
+            
+            }
+        // glEnd();
     }
 
     text_spacingy = CELL_SIZE / 4;

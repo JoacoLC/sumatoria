@@ -5,13 +5,6 @@
 #define RIGHT 		 1
 #define EMPTY_SPACE  ' '
 
-#define PLAYAREA_W      9
-#define PLAYAREA_H      11
-#define PLAYAREA_XSTART 1
-#define PLAYAREA_XEND   PLAYAREA_W - 2
-#define PLAYAREA_YSTART 3
-#define PLAYAREA_YEND   PLAYAREA_H - 2 
-
 #define SIDEBLOCK1_STARTX 3
 #define SIDEBLOCK1_STARTY PLAYAREA_YSTART
 #define CENTERBLOCK_STARTX 4
@@ -27,12 +20,6 @@
 #define BAG_MAX          BLOCK_MAXVAL * 2 + 2
 #define FULLRANDOM_BEGIN BAG_MAX - 2
 
-#define PLAYFIELD_RAISE         40
-#define DIFFICULTY_INCREASE     8
-#define DIFFICULTY_INCREASE_MAX 96
-#define DIFFICULTY_DECREASE     16
-#define FALLSPEED_MIN           200
-#define FALLSPEED_MAX           2500
 #define COMBO_MAX               9
 #define SCORE_LENGTH            15
 
@@ -86,6 +73,9 @@ typedef struct {
     int8_t result;
 } operationinfo_t;
 
+#define PLAYAREA_W      9
+#define PLAYAREA_H      11
+
 typedef struct game_s {
     block_t  playarea[PLAYAREA_H][PLAYAREA_W];
     piece_t  piece;
@@ -103,10 +93,9 @@ typedef struct game_s {
     // Amount added to fall_speed on difficulty decrease.
     int16_t	 fall_add;
     // Current level. Higher levels aren't necessarily harder.
-    uint16_t level;
+    uint8_t  level;
 
     bool     piecehitstack;
-    bool     playfieldraise;
     bool     on;
     bool     blocks_fell;
 
@@ -128,14 +117,13 @@ void block_clear(block_t*);
 void populate_playarea(block_t[PLAYAREA_H][PLAYAREA_W]);
 void piece_new(game_t*);
 void piece_move(piece_t*, int, int);
-bool piece_rotate(game_t*, int);
+void piece_flip(piece_t*);
 void next_level(game_t*);
 bool block_isempty(game_t*, int, int);
 bool space_tomove(game_t*, int, int);
 bool space_torotate(game_t*, int);
 bool is_sign(game_t*, int, int);
 bool is_number(game_t*, int, int);
-void playfield_raise(game_t*);
 void score_init();
 void hi_score_update();
 
@@ -161,6 +149,11 @@ void block_clear(block_t* block) {
     block->msprite     = &mspr_quadempty;
     block->msprite_txt = NULL;
 }
+
+#define PLAYAREA_XSTART 1
+#define PLAYAREA_XEND   PLAYAREA_W - 2
+#define PLAYAREA_YSTART 3
+#define PLAYAREA_YEND   PLAYAREA_H - 2 
 
 void populate_playarea(block_t playarea[PLAYAREA_H][PLAYAREA_W]) {
     for (uint8_t y = 3; y < PLAYAREA_H; y++) for (uint8_t x = 0; x < PLAYAREA_W; x++) {
@@ -246,57 +239,13 @@ void piece_move(piece_t* piece, int x, int y) {
     piece->sideblock2_pos.y += y;
 }
 
-bool piece_rotate(game_t* g, int leftorright) {
-    piece_t temp = g->piece;
+void piece_flip(piece_t* piece) {
+    piece_t temp = *piece;
 
-    temp.sideblock1 = g->piece.sideblock2;
-    temp.sideblock2 = g->piece.sideblock1;
+    temp.sideblock1 = piece->sideblock2;
+    temp.sideblock2 = piece->sideblock1;
 
-    g->piece = temp;
-
-    return true;
-
-    // if (leftorright == RIGHT) {
-    //     temp.rotation.side1x = g->piece.rotation.side1y * -1;
-    //     temp.rotation.side1y = g->piece.rotation.side1x;
-    //     temp.rotation.side2x = g->piece.rotation.side2y * -1;
-    //     temp.rotation.side2y = g->piece.rotation.side2x;
-    // } else if (leftorright == LEFT) {
-    //     temp.rotation.side1x = g->piece.rotation.side1y;
-    //     temp.rotation.side1y = g->piece.rotation.side1x * -1;
-    //     temp.rotation.side2x = g->piece.rotation.side2y;
-    //     temp.rotation.side2y = g->piece.rotation.side2x * -1;
-    // } else return false;
-
-    // // Wall kicks.
-    // if (!block_isempty(g, temp.centerblock_pos.x + temp.rotation.side1x, temp.centerblock_pos.y + temp.rotation.side1y)) {
-    //     piece_move(&temp, temp.rotation.side1x * -1, temp.rotation.side1y * -1);
-    // }
-    // if (!block_isempty(g, temp.centerblock_pos.x + temp.rotation.side2x, temp.centerblock_pos.y + temp.rotation.side2y)) {
-    //     piece_move(&temp, temp.rotation.side2x * -1, temp.rotation.side2y * -1);
-    // }
-
-    // temp.sideblock1_pos.x = temp.centerblock_pos.x + temp.rotation.side1x;
-    // temp.sideblock1_pos.y = temp.centerblock_pos.y + temp.rotation.side1y;
-    // temp.sideblock2_pos.x = temp.centerblock_pos.x + temp.rotation.side2x;
-    // temp.sideblock2_pos.y = temp.centerblock_pos.y + temp.rotation.side2y;
-
-    // // Check if the wall kick would leave the piece in an impossible state (e.g., inside non-empty blocks).
-    // if (
-    //     !block_isempty(g, temp.sideblock1_pos.x, temp.sideblock1_pos.y) ||
-    //     !block_isempty(g, temp.centerblock_pos.x, temp.centerblock_pos.y) ||
-    //     !block_isempty(g, temp.sideblock2_pos.x, temp.sideblock2_pos.y)
-    // ) {
-    //     return false;
-    // }
-
-    // g->piece = temp;
-
-    // timer_set(TIMER_P1ROTATION, ROTATETIME);
-
-    // return true;
-
-
+    *piece = temp;
 }
 
 bool block_isempty(game_t* g, int x, int y) {
@@ -349,42 +298,48 @@ bool is_sign(game_t* g, int x, int y) {
     return g->playarea[y][x].visual == '-';
 }
 
-void playfield_raise(game_t* g) {
-    // if(!g->playfieldraise) return;
-    // for (uint8_t y = 0; y < PLAYAREA_H - 1; y++) for (uint8_t x = 1; x < PLAYAREA_W - 1; x++) {
-    //     if (block_isempty(g, x, y + 1)) continue;
-
-    //     if (y < PLAYAREA_H - 2) g->playarea[y][x] = g->playarea[y + 1][x];
-    //     else block_changeval(&g->playarea[y][x], randint() % BLOCK_MAXVAL + 1);
-    // }
-
-    // g->playfieldraise = false;
-}
+#define PLAYFIELD_RAISE         40
+#define DIFFICULTY_INCREASE     4
+#define DIFFICULTY_INCREASE_MAX 48
+#define DIFFICULTY_DECREASE     1000
+#define FALLSPEED_MIN           200
+#define FALLSPEED_MAX           2500
 
 void next_level(game_t* g) {
-    g->level++;
+    if (g->level < 254) {
+        g->level++;
 
-    // Give players a break every few levels,
-    // decreasing difficulty instead of increasing it.
-    if (g->level % 30 >= 20 && g->level < 128) {
-        g->fall_speed += DIFFICULTY_DECREASE;
-        g->fall_sub -= DIFFICULTY_INCREASE / 2;
-    } else {
-        if (g->fall_sub < DIFFICULTY_INCREASE_MAX) g->fall_sub += DIFFICULTY_INCREASE;
-        else g->fall_sub = DIFFICULTY_INCREASE_MAX;
-        g->fall_speed -= g->fall_sub;
+        // Give players a break every few levels,
+        // decreasing difficulty instead of increasing it.
+        if (g->level % 64 == 63) {
+            g->fall_speed += DIFFICULTY_DECREASE;
+            g->fall_sub   -= g->fall_sub / 2;
+        } else {
+            if (g->fall_sub < DIFFICULTY_INCREASE_MAX) g->fall_sub += DIFFICULTY_INCREASE;
+            else g->fall_sub = DIFFICULTY_INCREASE_MAX;
+        }
+        if (g->fall_speed < FALLSPEED_MIN) g->fall_speed = FALLSPEED_MIN;
+    } else { // After level 255, enter hardcore mode. There's no cap on speed, and eventually lock time starts to decrease as well.
+
+        if (g->fall_speed < 0) {
+            g->fall_speed = 0;
+
+            // This is what eventually causes a "kill screen".
+            g->lock_time--;
+        }
     }
 
-    if (g->fall_speed < FALLSPEED_MIN) {
-        g->fall_speed = FALLSPEED_MIN;
-        g->lock_time -= 10;
-    } else if (g->fall_speed > FALLSPEED_MAX) {
+    g->fall_speed -= g->fall_sub;
+    
+    if (g->fall_speed > FALLSPEED_MAX) {
         g->fall_speed = FALLSPEED_MAX;
     }
 
-    if (g->level % PLAYFIELD_RAISE == PLAYFIELD_RAISE - 1) {
-        g->playfieldraise = true;
-    }
+    // #ifdef DEBUG
+    // clear_buf();
+    // printf("Level: %d\n", g->level);
+    // printf("Fall speed: %d\n", g->fall_speed);
+    // #endif // DEBUG
 }
 
 void score_init() {
@@ -393,10 +348,11 @@ void score_init() {
     fread(&hi_score, sizeof hi_score, 1, scorefile);
 }
 
+FILE* scorefile;
+
 void hi_score_update() {
     if (score > hi_score) {
         hi_score = score;
-        FILE* scorefile = fopen("hiscore", "r+");
         if (!fwrite(&hi_score, sizeof hi_score, 1, scorefile)) {
             messagebox(noooo, "No se pudo sobreescribir la puntuacion. :(");
         }
