@@ -10,8 +10,8 @@
 #define OPTMENU_VOLUME_DIP 500
 
 typedef struct {
-    void (*action)();
-    char  text[LISTELEMENT_SIZE];
+    void  (*action)();
+    char* text;
 } menuitem_t;
 
 typedef struct menu_s {
@@ -44,35 +44,15 @@ void menu_gotolanguage();
     void menu_changelanguage();
 void menu_exitgame();
 
-menuitem_t menumain_items[] = {
-    { &menu_unpause,      " CONTINUAR" },
-    { &menu_gotocontrols, " CONTROLES" },
-    { NULL,               " GRAFICOS"  },
-    { &menu_gotosound,    " SONIDO"    },
-    { NULL,               " IDIOMA"    },
-    { &menu_exitgame,     " SALIR"     }
-};
+menuitem_t menumain_items[4];
 
-menuitem_t menusound_items[] = {
-    { &menu_musicvolume, " MUSICA"     },
-    { &menu_sfxvolume,   " EFECTOS"    },
-    { NULL,              " BUFFER"     },
-    { NULL,              " SAMPLERATE" }
-};
+menuitem_t menusound_items[2];
 
-menuitem_t menucontrol_items[] = {
-    { &menu_selectcontrol, " PAUSA"      },
-    { &menu_selectcontrol, " INSTACAIDA" },
-    { &menu_selectcontrol, " IZQUIERDA"  },
-    { &menu_selectcontrol, " DERECHA"    },
-    { &menu_selectcontrol, " ABAJO"      },
-    { &menu_selectcontrol, " ACCION 1"   },
-    { &menu_selectcontrol, " ACCION 2"   }
-};
+menuitem_t menucontrol_items[7];
 
 menu_t menu_main = {
     .curr_item   = 0,
-    .item_amount = 6,
+    .item_amount = 4,
     .prev_menu   = NULL,
     .items       = menumain_items,
     .render_func = &menumain_render
@@ -80,7 +60,7 @@ menu_t menu_main = {
 
 menu_t menu_sound = {
     .curr_item   = 0,
-    .item_amount = 4,
+    .item_amount = 2,
     .prev_menu   = &menu_main,
     .items       = menusound_items,
     .render_func = menusound_render
@@ -97,8 +77,25 @@ menu_t menu_control = {
 menu_t* curr_menu;
 
 void sc_optmenu() {
+    menumain_items[0].action = &menu_unpause;      menumain_items[0].text = language_s.resume;
+    menumain_items[1].action = &menu_gotocontrols; menumain_items[1].text = language_s.controls;
+    menumain_items[2].action = &menu_gotosound;    menumain_items[2].text = language_s.sound;
+    menumain_items[3].action = &menu_exitgame;     menumain_items[3].text = language_s.quit;
+
+    menusound_items[0].action = &menu_musicvolume; menusound_items[0].text = language_s.music;
+    menusound_items[1].action = &menu_sfxvolume;   menusound_items[1].text = language_s.effects;
+
+    menucontrol_items[0].action = &menu_selectcontrol; menucontrol_items[0].text = language_s.pause;
+    menucontrol_items[1].action = &menu_selectcontrol; menucontrol_items[1].text = language_s.harddrop;
+    menucontrol_items[2].action = &menu_selectcontrol; menucontrol_items[2].text = language_s.left;
+    menucontrol_items[3].action = &menu_selectcontrol; menucontrol_items[3].text = language_s.right;
+    menucontrol_items[4].action = &menu_selectcontrol; menucontrol_items[4].text = language_s.down;
+    menucontrol_items[5].action = &menu_selectcontrol; menucontrol_items[5].text = language_s.flip;
+    menucontrol_items[6].action = &menu_selectcontrol; menucontrol_items[6].text = language_s.confirm;
+
+    #ifdef ANIM_BACKGROUND
     glBindTexture(GL_TEXTURE_2D, spritesheet.name);
-    
+    #endif // ANIM_BACKGROUND
     curr_menu = &menu_main;
 
     text_spacingy = CELL_SIZE / 2;
@@ -114,7 +111,7 @@ void sc_optmenu() {
 
         if (curr_menu == NULL) goto exit_menu;
 
-        if (INP_P1_ACTION2_PRESSED) {
+        if (INP_P1_PAUSE_PRESSED) {
             curr_menu = curr_menu->prev_menu;
         } else {
             if (curr_menu->items[curr_menu->curr_item].action != NULL)
@@ -138,11 +135,6 @@ void sc_optmenu() {
             sfx_play(SFX_MOVE, SONG_LENGTH_MS(1));
         }
 
-        if (INP_P1_PAUSE_PRESSED) {
-            curr_menu = NULL;
-            goto exit_menu;
-        }
-
         curr_menu->render_func(curr_menu);
 
         continue;
@@ -156,8 +148,7 @@ void sc_optmenu() {
 
 void menu_render(menu_t* m) {
     for (uint8_t y = 0; y < m->item_amount; y++) { // Draw menu.
-        if (y == m->curr_item) m->items[y].text[0] = '-';
-        else m->items[y].text[0] = ' ';
+        if (y == m->curr_item) text_render(0, y * CELL_SIZE, "-");
 
         #ifdef DEBUG
         draw_f(0, y, m->items[y].text, lstrlen(m->items[y].text));
@@ -210,18 +201,18 @@ void menucontrol_render(menu_t* m) {
 }
 
 void menu_unpause() {
-    if (INP_P1_PAUSE_PRESSED) curr_menu = NULL;
+    if (INP_P1_CONFIRM_PRESSED) curr_menu = NULL;
 }
 
 void menu_exitgame() {
-    if (INP_P1_ACTION1_PRESSED) {
+    if (INP_P1_CONFIRM_PRESSED) {
         curr_scene = &sc_title;
         curr_menu  = NULL;
     }
 }
 
 void menu_gotosound() {
-    if (INP_P1_ACTION1_PRESSED) curr_menu = &menu_sound;
+    if (INP_P1_CONFIRM_PRESSED) curr_menu = &menu_sound;
 }
 
 void menu_musicvolume() {
@@ -237,13 +228,13 @@ void menu_sfxvolume() {
 }
 
 void menu_gotocontrols() {
-    if (INP_P1_ACTION1_PRESSED) {
+    if (INP_P1_CONFIRM_PRESSED) {
         curr_menu = &menu_control;
     }
 }
 
 void menu_selectcontrol() {
-    if (INP_P1_ACTION1_PRESSED) {
+    if (INP_P1_CONFIRM_PRESSED) {
         curr_menu->items[curr_menu->curr_item].action = &menu_changecontrol;
     }
 }

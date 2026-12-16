@@ -125,7 +125,7 @@ void graphics_init() {
 	printf("Max texture size on this graphics card: %d\n", max_tex_size);
 	#endif // DEBUG
     for (int8_t i = 0; i < 2; i++) {
-        text_render(0, CELL_SIZE, "GRAFICAZOS OK");
+        text_render(0, CELL_SIZE, language_s.grafix_ok);
         render();
     }
 }

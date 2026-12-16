@@ -57,19 +57,19 @@
 * Solucionar input lag en PC de la Casita
 
   * Probar 3 versiones anteriores y ver cuándo apareció el problema
-* Que se use Enter para confirmar en los menúes, en vez de espacio
-* Que las pantallas de título y game over usen un menú
+* ~~Que se use Enter para confirmar en los menúes, en vez de espacio~~
 * Que el - en los menúes parpadee
-* Portear la música a formato .xm y el engine de música a libxm
-* Opciones de video
-
-  * Vsync
-  * Tamaño de la ventana (y consecuentemente, resolución)
+* Que las pantallas de título y game over usen un menú
 * Opciones de audio
 
   * Números más legibles de volumen
   * Flechas a los costados de los números, que indiquen como subir y bajar el volumen
   * Opciones para activar y desactivar la música y los efectos directamente
+* Portear la música a formato .xm y el engine de música a libxm
+* Opciones de video
+
+  * Vsync
+  * Tamaño de la ventana (y consecuentemente, resolución)
 * Opciones de idioma
 
   * Inglés

@@ -10,9 +10,9 @@ void sc_gameover();
 void draw_menu();
 void sc_optmenu();
 
+#include "../scenes/sc_optmenu.h"
 #include "../scenes/sc_title.h"
 #include "../scenes/sc_game1p.h"
 #include "../scenes/sc_gameover.h"
-#include "../scenes/sc_optmenu.h"
 
 #endif // SCENES_H_INCLUDED

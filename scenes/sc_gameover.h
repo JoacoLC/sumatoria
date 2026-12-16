@@ -4,10 +4,10 @@
 void sc_gameover() {
 	glBindTexture(GL_TEXTURE_2D, spritesheet.name);
 	
-	const char que_mal[]      = "QUE MAL!";
-	const char puntuacion[]   = "PUNTUACION:";
-	const char m_puntuacion[] = "MEJOR PUNTUACION:";
-	const char prompt[] 	  = "ARRIBA:REINTENTAR\nABAJO: INICIO";
+	char* que_mal      = language_s.too_bad;
+	char* puntuacion   = language_s.score;
+	char* m_puntuacion = language_s.hiscore;
+	char* prompt	   = language_s.gameover_prompt;
 
 	text_spacingy = CELL_SIZE / 2;
 

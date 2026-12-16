@@ -4,12 +4,14 @@
 void sc_title() {
     music_play(MUSIC_SONG1_START);
 
+    #ifdef ANIM_BACKGROUND
     glBindTexture(GL_TEXTURE_2D, spritesheet.name);
-    
-    const char title[]        = "SUMATORIA";
-    const char prompt[]       = "APRETA CUALQUIER TECLA";
-    const char m_puntuacion[] = "MEJOR PUNTUACION:";
-    const char subtitle[]     = "Un juego arcade\nde puzzles\npor Joaquin Labanda\n\nCC-BY-NC-SA 2026\n";
+    #endif // ANIM_BACKGROUND
+
+    char* title        = "SUMATORIA";
+    char* prompt       = language_s.title_prompt;
+    char* m_puntuacion = language_s.hiscore;
+    char* subtitle     = language_s.subtitle;
 
     text_spacingy = CELL_SIZE / 2;
 

@@ -16,6 +16,7 @@
 #include <mmsystem.h>
 #include <dsound.h>
 #include <xinput.h>
+#include "languages.h"
 #include "messagebox.h"
 #include "gameinfo.h"
 #include "timer.h"
@@ -72,6 +73,7 @@ int WINAPI WinMain(HINSTANCE currinst_hnd, HINSTANCE previnst_hnd, PSTR cmd_args
 
     scorefile = fopen("hiscore", "r+");
 
+    language_init();
     graphics_init();
     seed_set();
     score_init();
@@ -225,7 +227,7 @@ void sound_init() {
     CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)sound_proc, NULL, 0, NULL);
     
     for (int8_t i = 0; i < 2; i++) {
-        text_render(0, CELL_SIZE * 2, "TEMONES OK");
+        text_render(0, CELL_SIZE * 2, language_s.bops_ok);
         render();
     }
 
@@ -369,8 +371,8 @@ void inputs_init() {
 	inputs_key_p1[INP_LEFT].key    = VK_LEFT;
 	inputs_key_p1[INP_DOWN].key    = VK_DOWN;
 	inputs_key_p1[INP_RIGHT].key   = VK_RIGHT;
-	inputs_key_p1[INP_ACTION1].key = VK_SPACE;
-	inputs_key_p1[INP_ACTION2].key = VK_BACK;
+	inputs_key_p1[INP_FLIP].key    = VK_SPACE;
+	inputs_key_p1[INP_CONFIRM].key = VK_RETURN;
 
 	inputs_key_p1[INP_LEFT].repeat_timer  = TIMER_P1LEFTKEYREPEAT;
 	inputs_key_p1[INP_DOWN].repeat_timer  = TIMER_P1DOWNKEYREPEAT;
@@ -383,19 +385,19 @@ void inputs_init() {
     
     xinput = LoadLibrary("C:\\Windows\\System32\\XInput9_1_0.dll");
     if (xinput == NULL) {
-        messagebox(noooo, "¡No se pudo cargar XInput! Tu PC es PREHISTÓRICA.");
+        messagebox(noooo, language_s.err_input1);
         return;
     }
     xinput_getstate = (xinput_func)GetProcAddress(xinput, "XInputGetState");
-    if (xinput_getstate == NULL) messagebox(noooo, "No se pudo obtener puntero a XInputGetState...");
+    if (xinput_getstate == NULL) messagebox(noooo, language_s.err_input2);
 
     inputs_joy_p1[INP_PAUSE].key   = XINPUT_GAMEPAD_START;
 	inputs_joy_p1[INP_UP].key 	   = XINPUT_GAMEPAD_DPAD_UP;
 	inputs_joy_p1[INP_LEFT].key    = XINPUT_GAMEPAD_DPAD_LEFT;
 	inputs_joy_p1[INP_DOWN].key    = XINPUT_GAMEPAD_DPAD_DOWN;
 	inputs_joy_p1[INP_RIGHT].key   = XINPUT_GAMEPAD_DPAD_RIGHT;
-	inputs_joy_p1[INP_ACTION1].key = XINPUT_GAMEPAD_A;
-	inputs_joy_p1[INP_ACTION2].key = XINPUT_GAMEPAD_X;
+	inputs_joy_p1[INP_FLIP].key    = XINPUT_GAMEPAD_A;
+	inputs_joy_p1[INP_CONFIRM].key = XINPUT_GAMEPAD_X;
 
 	inputs_joy_p1[INP_LEFT].repeat_timer  = TIMER_P1LEFTJOYREPEAT;
 	inputs_joy_p1[INP_DOWN].repeat_timer  = TIMER_P1DOWNJOYREPEAT;
@@ -498,7 +500,7 @@ LRESULT CALLBACK window_proc(HWND handle, UINT msg, WPARAM w_param, LPARAM l_par
             setup_pxformat(dev_context);
 
             gl_rendercontext = wglCreateContext(dev_context);
-            if (gl_rendercontext == NULL) MessageBox(handle, "No se pudo crear un contexto de OpenGL. :(", noooo, MB_OK);
+            if (gl_rendercontext == NULL) MessageBox(handle, language_s.err_opengl, noooo, MB_OK);
             wglMakeCurrent(dev_context, gl_rendercontext);
             GetClientRect(handle, &client_rect);
             break;
@@ -616,7 +618,7 @@ void seed_set() {
     seed = hns / WINDOWS_TICKS_PER_SEC - EPOCH_DIFFERENCE;
 
     for (int8_t i = 0; i < 2; i++) {
-        text_render(0, 0, "RAM OK");
+        text_render(0, 0, language_s.ram_ok);
         render();
     }
 }

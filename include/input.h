@@ -22,8 +22,8 @@ enum inputs_e {
 	INP_LEFT,
 	INP_RIGHT,
 	INP_DOWN,
-	INP_ACTION1,
-	INP_ACTION2,
+	INP_FLIP,
+	INP_CONFIRM,
 	INP_ANYKEY,
 	INPUTS_AMT
 };
@@ -38,8 +38,8 @@ input_t inputs_joy_p2[INPUTS_AMT];
 #define INP_P1_LEFT_PRESSED    (inputs_joy_p1[INP_LEFT].pressed    || inputs_key_p1[INP_LEFT].pressed)
 #define INP_P1_RIGHT_PRESSED   (inputs_joy_p1[INP_RIGHT].pressed   || inputs_key_p1[INP_RIGHT].pressed)
 #define INP_P1_DOWN_PRESSED    (inputs_joy_p1[INP_DOWN].pressed    || inputs_key_p1[INP_DOWN].pressed)
-#define INP_P1_ACTION1_PRESSED (inputs_joy_p1[INP_ACTION1].pressed || inputs_key_p1[INP_ACTION1].pressed)
-#define INP_P1_ACTION2_PRESSED (inputs_joy_p1[INP_ACTION2].pressed || inputs_key_p1[INP_ACTION2].pressed)
+#define INP_P1_FLIP_PRESSED	   (inputs_joy_p1[INP_FLIP].pressed || inputs_key_p1[INP_FLIP].pressed)
+#define INP_P1_CONFIRM_PRESSED (inputs_joy_p1[INP_CONFIRM].pressed || inputs_key_p1[INP_CONFIRM].pressed)
 #define INP_P1_ANYKEY_PRESSED  (inputs_joy_p1[INP_ANYKEY].pressed  || inputs_key_p1[INP_ANYKEY].pressed)
 
 #ifdef WINDOWS

@@ -112,7 +112,7 @@ static uintptr_t piece_fall(game_t* g) {
 
     piece_move(&g->piece, piece_movedir.x, piece_movedir.y);
 
-    if (INP_P1_ACTION1_PRESSED)  {
+    if (INP_P1_FLIP_PRESSED)  {
         piece_flip(&g->piece);
         sfx_play(SFX_ROTATION, SONG_LENGTH_MS(1));
     }
@@ -403,7 +403,7 @@ static void game_render(game_t* g) {
     }
 
     text_spacingy = CELL_SIZE / 4;
-    text_render(CELL_SIZE * 2 + text_spacingx / 2, 0, "PROXIMA");  
+    text_render(CELL_SIZE * 2 + text_spacingx / 2, 0, language_s.next);  
     text_spacingy = CELL_SIZE / 2;
     number_render(CELL_SIZE / 4, (PLAYAREA_H - 1) * CELL_SIZE, SCORE_LENGTH, score);
 

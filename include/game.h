@@ -80,6 +80,8 @@ typedef struct game_s {
     block_t  playarea[PLAYAREA_H][PLAYAREA_W];
     piece_t  piece;
 
+    // Pieces are dealt from a 6-bag 
+    // with two fully random pieces at the end.
     uint8_t bag[BAG_MAX][2];
     uint8_t curr_piece;
 
@@ -102,12 +104,16 @@ typedef struct game_s {
     uint8_t  operations_done;
     uint8_t  combo;
 
+    // Current game state (piece is falling,
+    // operation is being done, blocks are falling, etc).
     uintptr_t (*state)(struct game_s*);
 
     operationinfo_t operationinfo[2];
 
     #define QUADTINY_AMT        8
 
+    // Tiny quads that make up the explosion
+    // when a block is eliminated.
     quadtiny_t quadtiny[QUADTINY_AMT];
 } game_t;
 
@@ -208,9 +214,12 @@ void piece_new(game_t* g) {
     if (g->curr_piece >= BAG_MAX) {
         g->curr_piece = 0;
 
+        // Piece randomizer is a 6-bag
+        // with 2 full random pieces at the end.
         uint8_t temp[2];
         uint8_t indextoswapwith;
         
+        // Shuffle pieces by swapping them around randomly.
         for (uint8_t i = 0; i < FULLRANDOM_BEGIN; i++) { // Shuffle bag.
             temp[0] = g->bag[i][0];
             temp[1] = g->bag[i][1];
@@ -221,11 +230,13 @@ void piece_new(game_t* g) {
             g->bag[indextoswapwith][1] = temp[1];
         }
 
+        // Fully random pieces.
         for (uint8_t i = FULLRANDOM_BEGIN; i < BAG_MAX; i++) for (uint8_t j = 0; j < 2; j++) {
             g->bag[i][j] = randint() % BLOCK_MAXVAL + 1;
         }
     }
 
+    // Next piece preview.
     block_changeval(&g->playarea[PLAYAREA_YSTART - 2][CENTERBLOCK_STARTX], g->bag[g->curr_piece][0]);
     block_changeval(&g->playarea[PLAYAREA_YSTART - 2][SIDEBLOCK2_STARTX], g->bag[g->curr_piece][1]);
 }
