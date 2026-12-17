@@ -125,7 +125,7 @@ void graphics_init() {
 	printf("Max texture size on this graphics card: %d\n", max_tex_size);
 	#endif // DEBUG
     for (int8_t i = 0; i < 2; i++) {
-        text_render(0, CELL_SIZE, language_s.grafix_ok);
+        text_render(0, CELL_SIZE, languages[curr_language].grafix_ok);
         render();
     }
 }
@@ -199,6 +199,10 @@ void text_render(float x, float y, const char* text, ...) {
 	}
 
 	va_end(args);
+}
+
+float text_centeredposition(char* text) {
+	return WIN_WIDTH / 2 - (lstrlen(text) * text_spacingx) / 2 - text_spacingx;
 }
 
 void number_render(float x, float y, int length, int number) {

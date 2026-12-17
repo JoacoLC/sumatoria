@@ -3,32 +3,23 @@
 
 void sc_gameover() {
 	glBindTexture(GL_TEXTURE_2D, spritesheet.name);
-	
-	char* que_mal      = language_s.too_bad;
-	char* puntuacion   = language_s.score;
-	char* m_puntuacion = language_s.hiscore;
-	char* prompt	   = language_s.gameover_prompt;
 
 	text_spacingy = CELL_SIZE / 2;
 
 	music_stop();
-	#ifdef DEBUG
-	clear_buf();
-
-	draw_f(7,1, que_mal, lstrlen(que_mal));
-	#endif // DEBUG
 
 	render_clear();
 	text_size = CELL_SIZE;
 	text_spacingx = CELL_SIZE;
-	text_render(WIN_WIDTH / 2 - (text_spacingx * (lstrlen(que_mal) + 1)) / 2, 0, que_mal);
+	text_render(text_centeredposition(languages[curr_language].too_bad), 0, languages[curr_language].too_bad);
 	text_size = CELL_SIZE / 2;
 	text_spacingx = CELL_SIZE / 3;
-	text_render(0, CELL_SIZE * 2, puntuacion);
-	number_render(0, CELL_SIZE * 3, SCORE_LENGTH, score);
-	text_render(0, CELL_SIZE * 4, m_puntuacion);
-	number_render(0, CELL_SIZE * 5, SCORE_LENGTH, hi_score);
-	text_render(0, CELL_SIZE * 7, prompt);
+	text_render(text_centeredposition(languages[curr_language].retry), CELL_SIZE * 3, languages[curr_language].retry);
+	text_render(text_centeredposition(languages[curr_language].back_title), CELL_SIZE * 4, languages[curr_language].back_title);
+	text_render(0, CELL_SIZE * 6, languages[curr_language].score);
+	number_render(0, CELL_SIZE * 7, SCORE_LENGTH, score);
+	text_render(0, CELL_SIZE * 8, languages[curr_language].hiscore);
+	number_render(0, CELL_SIZE * 9, SCORE_LENGTH, hi_score);
 	render();
 
 	while (gameon) {

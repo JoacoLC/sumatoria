@@ -1,10 +1,9 @@
-void language_init();
-
-struct {
+typedef struct {
     char* ram_ok;
     char* grafix_ok;
     char* bops_ok;
 
+    char* title;
     char* title_prompt;
     char* subtitle;
 
@@ -14,7 +13,8 @@ struct {
     char* next;
 
     char* too_bad;
-    char* gameover_prompt;
+    char* retry;
+    char* back_title;
 
     char* resume;
     char* controls;
@@ -36,48 +36,113 @@ struct {
     char* flip;
     char* confirm;
 
+    char* english;
+    char* espanol;
+
     char* err_input1;
     char* err_input2;
     char* err_opengl;
-} language_s;
+} language_t;
 
-void language_init() {
-    language_s.ram_ok    = "RAM OK";
-    language_s.grafix_ok = "GRAFIX OK";
-    language_s.bops_ok   = "BOPS OK";
+enum language_e {
+    ENGLISH = 0,
+    ESPANOL,
+    LANGUAGES_AMT
+};
 
-    language_s.title_prompt = "PRESS ANY KEY";
-    language_s.subtitle     = "An arcade puzzle game\nabout reaching zero\n\nBy Joaquin Labanda\nCC-BY-NC-SA 2026\n";
+language_t languages[LANGUAGES_AMT] = {
+    { // ENGLISH
+        .title     = "SUMATORIA",
+        .ram_ok    = "RAM OK",
+        .grafix_ok = "GRAFIX OK",
+        .bops_ok   = "BOPS OK",
 
-    language_s.score   = "SCORE";
-    language_s.hiscore = "HIGH SCORE";
-    
-    language_s.next = "NEXT";
+        .title_prompt = "PRESS ANY KEY",
+        .subtitle     = "An arcade puzzle game\nabout reaching zero\n\nBy Joaquin Labanda\nCC-BY-NC-SA 2026\n",
 
-    language_s.too_bad         = "TOO BAD";
-    language_s.gameover_prompt = "UP:   RETRY\nDOWN: TITLE";
+        .score   = "SCORE",
+        .hiscore = "HIGH SCORE",
+        
+        .next = "NEXT",
 
-    language_s.resume   = "RESUME";
-    language_s.controls = "CONTROLS";
-    language_s.graphics = "GRAPHICS";
-    language_s.sound    = "SOUND";
-    language_s.language = "LANGUAGE";
-    language_s.quit     = "QUIT";
+        .too_bad    = "TOO BAD",
+        .retry      = "UP - RETRY",
+        .back_title = "DOWN - TITLE",
 
-    language_s.music      = "MUSIC";
-    language_s.effects    = "SFX";
-    language_s.buffer     = "BUFFER";
-    language_s.samplerate = "SAMPLERATE";
+        .resume   = "RESUME",
+        .controls = "CONTROLS",
+        .graphics = "GRAPHICS",
+        .sound    = "SOUND",
+        .language = "LANGUAGE",
+        .quit     = "QUIT",
 
-    language_s.pause    = "PAUSE";
-    language_s.harddrop = "HARD DROP";
-    language_s.left     = "LEFT";
-    language_s.right    = "RIGHT";
-    language_s.down     = "DOWN";
-    language_s.flip     = "FLIP";
-    language_s.confirm  = "CONFIRM";
+        .music      = "MUSIC",
+        .effects    = "SFX",
+        .buffer     = "BUFFER",
+        .samplerate = "SAMPLERATE",
 
-    language_s.err_input1 = "Couldn't load XInput! Your PC is PREHISTORIC.";
-    language_s.err_input2 = "Couldn't get pointer to XInputGetState...";
-    language_s.err_opengl = "Couldn't create an OpenGL context... :(";
-}
+        .pause    = "PAUSE",
+        .harddrop = "HARD DROP",
+        .left     = "LEFT",
+        .right    = "RIGHT",
+        .down     = "DOWN",
+        .flip     = "FLIP",
+        .confirm  = "CONFIRM",
+
+        .english = "ENGLISH",
+        .espanol = "ESPANOL",
+
+        .err_input1 = "Couldn't load XInput! Your PC is PREHISTORIC.",
+        .err_input2 = "Couldn't get pointer to XInputGetState...",
+        .err_opengl = "Couldn't create an OpenGL context... :("
+    },
+    {
+        .title     = "SUMATORIA",
+        .ram_ok    = "RAM OK",
+        .grafix_ok = "GRAFICAZOS OK",
+        .bops_ok   = "TEMONES OK",
+
+        .title_prompt = "APRETA CUALQUIER TECLA",
+        .subtitle     = "Un juego arcade de puzzles\nsobre llegar a cero\n\nPor Joaquin Labanda\nCC-BY-NC-SA 2026\n",
+
+        .score   = "PUNTUACION",
+        .hiscore = "MEJOR PUNTUACION",
+        
+        .next = "PROXIMA",
+
+        .too_bad    = "QUE MAL",
+        .retry      = "ARRIBA - REINTENTAR",
+        .back_title = "ABAJO - INICIO",
+
+        .resume   = "CONTINUAR",
+        .controls = "CONTROLES",
+        .graphics = "GRAFICOS",
+        .sound    = "SONIDO",
+        .language = "IDIOMA",
+        .quit     = "SALIR",
+
+        .music      = "MUSICA",
+        .effects    = "EFECTOS",
+        .buffer     = "BUFER",
+        .samplerate = "SAMPLERATE",
+
+        .pause    = "PAUSA",
+        .harddrop = "HARD DROP",
+        .left     = "IZQUIERDA",
+        .right    = "DERECHA",
+        .down     = "ABAJO",
+        .flip     = "VOLTEAR",
+        .confirm  = "CONFIRMAR",
+
+        .english = "ENGLISH",
+        .espanol = "ESPANOL",
+
+        .err_input1 = "¡No se pudo cargar XInput! Tu PC es PREHISTÓRICA.",
+        .err_input2 = "No se pudo obtener un puntero a XInputGetState...",
+        .err_opengl = "No se pudo crear un contexto de OpenGL... :("
+    }
+};
+
+int8_t curr_language = 0;
+
+#define language_change(lang) curr_language = lang

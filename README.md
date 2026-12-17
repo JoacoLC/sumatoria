@@ -48,34 +48,34 @@
   * ~~Captura de input del mando~~
   * ~~Opciones de control~~
   * ~~Key repeat~~
+* ~~Que se use Enter para confirmar en los menúes, en vez de espacio~~
+* ~~Opciones de idioma~~
+
+  * ~~Inglés~~
+  * ~~Español~~
+* Solucionar input lag en PC de la Casita
+
+  * Probar 3 versiones anteriores y ver cuándo apareció el problema
+* Opciones de audio
+
+  * Números más legibles de volumen
+  * Flechas a los costados de los números, que indiquen como subir y bajar el volumen
+  * Opciones para activar y desactivar la música y los efectos directamente
+  * Portear la música a formato .xm y el engine de música a libxm
+* Opciones de video
+
+  * Vsync
+  * Tamaño de la ventana (y consecuentemente, resolución)
+* Que se guarden los cambios a las opciones
+* Que las pantallas de título y game over usen un menú
+* Que el - en los menúes parpadee
 * Retoques gráficos
 
   * ~~Fondo piola~~
   * Render batching
   * Pantalla de título más bonita
   * Explosiones hechas de código random
-* Solucionar input lag en PC de la Casita
-
-  * Probar 3 versiones anteriores y ver cuándo apareció el problema
-* ~~Que se use Enter para confirmar en los menúes, en vez de espacio~~
-* Que el - en los menúes parpadee
-* Que las pantallas de título y game over usen un menú
-* Opciones de audio
-
-  * Números más legibles de volumen
-  * Flechas a los costados de los números, que indiquen como subir y bajar el volumen
-  * Opciones para activar y desactivar la música y los efectos directamente
-* Portear la música a formato .xm y el engine de música a libxm
-* Opciones de video
-
-  * Vsync
-  * Tamaño de la ventana (y consecuentemente, resolución)
-* Opciones de idioma
-
-  * Inglés
-  * Español
 * Tutorial (salteable) al inicio de cada partida
-* Indicador de cuántos puntos hiciste debajo del contador de puntuación
 * Números que salen disparados indicando el multiplicador de combos
 * Comprobar que el sistema de puntuación esté funcionando bien (todo da la cantidad de puntos que debería)
 * Multijugador
@@ -84,7 +84,6 @@
 
 ###### RETOQUES FINALES PRE-RELEASE
 
-* Rediseño visual completo por L
 * Reducir el tamaño del búfer de audio a 16ms
 * Reducir el espacio de color a 8bit palletized
 * Cambiar block\_t de un *struct* a un *uint8\_t*, que indica el tipo de bloque (0, 1, 2, 3, -, borde izq, esquina izq, borde bajo, esquina der, borde der, bloque vacío, nada)
@@ -99,6 +98,7 @@
   * Redefinir funciones de la librería estándar de C como macros a syscalls
   * Reducir tamaño de lodepng
   * Eliminar lodepng por completo y buscar una solución para los gráficos que no involucre PNGs
+* Rediseño visual completo por L
 
 
 
@@ -147,6 +147,7 @@ Presupuesto de tamaño total 			32KB
 * Chequeo de inputs de mando		agrega  1KB
 * Unificar inputs de mando y teclado	agrega	28KB
 * Fondo animado			agrega  1KB
+* Varios idiomas		 	agregan 2KB
 * ~~-DLODEPNG\_NO\_COMPILE\_ZLIB 		quita 	8KB~~ (la imagen no carga sin esto)
 * Cambiar la rotación por flippeo 	quita	1KB
 * \-DLODEPNG\_NO\_COMPILE\_ENCODER 		quita 	17KB

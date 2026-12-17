@@ -67,6 +67,7 @@ extern void  texture_free(texture_t*);
 extern float spritesheet_pos(int p, int div);
 extern void  metasprite_render(metasprite_t*, float x, float y, uint8_t _size);
 extern void  text_render(float x, float y, const char* text, ...);
+extern float text_centeredposition(char* text);
 extern void  number_render(float x, float y, int length, int number);
 void 		 metasprite_anim(int num_frames, int speed, bool looping, metasprite_anim_t*);
 

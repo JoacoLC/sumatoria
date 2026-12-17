@@ -334,7 +334,7 @@ static void game_render(game_t* g) {
 
         glTranslatef(0.0, 0.0, 0.0);
 
-        glColor3f(0.5, 0.1, 0.4);
+        glColor3f(0.6, 0.0, 0.1);
 
         glBegin(GL_QUADS);
             glTexCoord2f(0.0, 0.0);
@@ -403,7 +403,8 @@ static void game_render(game_t* g) {
     }
 
     text_spacingy = CELL_SIZE / 4;
-    text_render(CELL_SIZE * 2 + text_spacingx / 2, 0, language_s.next);  
+    // Next piece text must be centered.
+    text_render(text_centeredposition(languages[curr_language].next), 0, languages[curr_language].next);  
     text_spacingy = CELL_SIZE / 2;
     number_render(CELL_SIZE / 4, (PLAYAREA_H - 1) * CELL_SIZE, SCORE_LENGTH, score);
 

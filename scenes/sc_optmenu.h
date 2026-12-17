@@ -22,6 +22,8 @@ typedef struct menu_s {
     void           (*render_func)(struct menu_s*);
 } menu_t;
 
+void menu_setlanguage();
+
 void menu_render(menu_t*);
 void menumain_render(menu_t*);
 void menusound_render(menu_t*);
@@ -44,15 +46,17 @@ void menu_gotolanguage();
     void menu_changelanguage();
 void menu_exitgame();
 
-menuitem_t menumain_items[4];
+menuitem_t menumain_items[5];
 
 menuitem_t menusound_items[2];
 
 menuitem_t menucontrol_items[7];
 
+menuitem_t menulanguage_items[LANGUAGES_AMT];
+
 menu_t menu_main = {
     .curr_item   = 0,
-    .item_amount = 4,
+    .item_amount = 5,
     .prev_menu   = NULL,
     .items       = menumain_items,
     .render_func = &menumain_render
@@ -74,24 +78,18 @@ menu_t menu_control = {
     .render_func = menucontrol_render
 };
 
+menu_t menu_language = {
+    .curr_item = 0,
+    .item_amount = 2,
+    .prev_menu = &menu_main,
+    .items = menulanguage_items,
+    .render_func = menumain_render
+};
+
 menu_t* curr_menu;
 
 void sc_optmenu() {
-    menumain_items[0].action = &menu_unpause;      menumain_items[0].text = language_s.resume;
-    menumain_items[1].action = &menu_gotocontrols; menumain_items[1].text = language_s.controls;
-    menumain_items[2].action = &menu_gotosound;    menumain_items[2].text = language_s.sound;
-    menumain_items[3].action = &menu_exitgame;     menumain_items[3].text = language_s.quit;
-
-    menusound_items[0].action = &menu_musicvolume; menusound_items[0].text = language_s.music;
-    menusound_items[1].action = &menu_sfxvolume;   menusound_items[1].text = language_s.effects;
-
-    menucontrol_items[0].action = &menu_selectcontrol; menucontrol_items[0].text = language_s.pause;
-    menucontrol_items[1].action = &menu_selectcontrol; menucontrol_items[1].text = language_s.harddrop;
-    menucontrol_items[2].action = &menu_selectcontrol; menucontrol_items[2].text = language_s.left;
-    menucontrol_items[3].action = &menu_selectcontrol; menucontrol_items[3].text = language_s.right;
-    menucontrol_items[4].action = &menu_selectcontrol; menucontrol_items[4].text = language_s.down;
-    menucontrol_items[5].action = &menu_selectcontrol; menucontrol_items[5].text = language_s.flip;
-    menucontrol_items[6].action = &menu_selectcontrol; menucontrol_items[6].text = language_s.confirm;
+    menu_setlanguage();
 
     #ifdef ANIM_BACKGROUND
     glBindTexture(GL_TEXTURE_2D, spritesheet.name);
@@ -256,6 +254,41 @@ void menu_changecontrol() {
         }
         if (!key_already_used) inputs_joy_p1[curr_menu->curr_item].key = lastjoypressed;
         curr_menu->items[curr_menu->curr_item].action = &menu_selectcontrol;
+    }
+}
+
+void menu_setlanguage() {
+    menumain_items[0].action = &menu_unpause;      menumain_items[0].text = languages[curr_language].resume;
+    menumain_items[1].action = &menu_gotocontrols; menumain_items[1].text = languages[curr_language].controls;
+    menumain_items[2].action = &menu_gotosound;    menumain_items[2].text = languages[curr_language].sound;
+    menumain_items[3].action = &menu_gotolanguage; menumain_items[3].text = languages[curr_language].language;
+    menumain_items[4].action = &menu_exitgame;     menumain_items[4].text = languages[curr_language].quit;
+
+    menusound_items[0].action = &menu_musicvolume; menusound_items[0].text = languages[curr_language].music;
+    menusound_items[1].action = &menu_sfxvolume;   menusound_items[1].text = languages[curr_language].effects;
+
+    menucontrol_items[0].action = &menu_selectcontrol; menucontrol_items[0].text = languages[curr_language].pause;
+    menucontrol_items[1].action = &menu_selectcontrol; menucontrol_items[1].text = languages[curr_language].harddrop;
+    menucontrol_items[2].action = &menu_selectcontrol; menucontrol_items[2].text = languages[curr_language].left;
+    menucontrol_items[3].action = &menu_selectcontrol; menucontrol_items[3].text = languages[curr_language].right;
+    menucontrol_items[4].action = &menu_selectcontrol; menucontrol_items[4].text = languages[curr_language].down;
+    menucontrol_items[5].action = &menu_selectcontrol; menucontrol_items[5].text = languages[curr_language].flip;
+    menucontrol_items[6].action = &menu_selectcontrol; menucontrol_items[6].text = languages[curr_language].confirm;
+
+    menulanguage_items[0].action = &menu_changelanguage; menulanguage_items[0].text = languages[curr_language].english;
+    menulanguage_items[1].action = &menu_changelanguage; menulanguage_items[1].text = languages[curr_language].espanol;
+}
+
+void menu_gotolanguage() {
+    if (INP_P1_CONFIRM_PRESSED) {
+        curr_menu = &menu_language;
+    }
+}
+
+void menu_changelanguage() {
+    if (INP_P1_CONFIRM_PRESSED) {
+        curr_language = curr_menu->curr_item;
+        menu_setlanguage();
     }
 }
 

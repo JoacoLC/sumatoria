@@ -8,17 +8,7 @@ void sc_title() {
     glBindTexture(GL_TEXTURE_2D, spritesheet.name);
     #endif // ANIM_BACKGROUND
 
-    char* title        = "SUMATORIA";
-    char* prompt       = language_s.title_prompt;
-    char* m_puntuacion = language_s.hiscore;
-    char* subtitle     = language_s.subtitle;
-
     text_spacingy = CELL_SIZE / 2;
-
-    #ifdef DEBUG
-    // clear_buf();
-    draw_f(0,0, title, 70);
-    #endif // DEBUG
 
     bool prompt_on = true;
     timer_set(TIMER_FLASHTEXT, 200);
@@ -34,13 +24,13 @@ void sc_title() {
         render_clear();
         text_size = CELL_SIZE;
         text_spacingx = CELL_SIZE;
-        text_render(-CELL_SIZE, CELL_SIZE / 2, title);
+        text_render(-CELL_SIZE, CELL_SIZE / 2, languages[curr_language].title);
         text_size     = CELL_SIZE / 2;
         text_spacingx = CELL_SIZE / 3;
-        if (prompt_on) text_render(CELL_SIZE / 2, CELL_SIZE * 2.5, prompt);
-        text_render(0, CELL_SIZE * 4, m_puntuacion);
+        if (prompt_on) text_render(text_centeredposition(languages[curr_language].title_prompt), CELL_SIZE * 2.5, languages[curr_language].title_prompt);
+        text_render(0, CELL_SIZE * 4, languages[curr_language].hiscore);
         number_render(0, CELL_SIZE * 5, SCORE_LENGTH, hi_score);
-        text_render(0, CELL_SIZE * 7, subtitle);
+        text_render(0, CELL_SIZE * 7, languages[curr_language].subtitle);
         render();
     }
 }
