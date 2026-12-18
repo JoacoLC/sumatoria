@@ -226,6 +226,9 @@ void init_centeredpositions() {
 }
 
 void number_render(float x, float y, int length, int number) {
+	// Convert the number to base 10, look up
+	// the corresponding metasprite in the
+	// numbers array, then render.
 	for(uint64_t div = pow(10, length) / 10, xi = 1; div > 0; div /= 10, xi++) {
 		metasprite_render (
 			&numbers[number % (div * 10) / div],
@@ -301,6 +304,16 @@ metasprite_t mspr_quadempty = {
 		{SPRITESHEET_XPOS(10), SPRITESHEET_YPOS(6), SPRITESHEET_XPOS(8), SPRITESHEET_YPOS(4)}
 	},
 	.color3f = {0.2, 0.2, 0.12}
+};
+
+metasprite_t mspr_quadwhite = {
+	.areas = {
+		{SPRITESHEET_XPOS(8), SPRITESHEET_YPOS(4), SPRITESHEET_XPOS(10), SPRITESHEET_YPOS(6)},
+		{SPRITESHEET_XPOS(10), SPRITESHEET_YPOS(4), SPRITESHEET_XPOS(8), SPRITESHEET_YPOS(6)},
+		{SPRITESHEET_XPOS(8), SPRITESHEET_YPOS(6), SPRITESHEET_XPOS(10), SPRITESHEET_YPOS(4)},
+		{SPRITESHEET_XPOS(10), SPRITESHEET_YPOS(6), SPRITESHEET_XPOS(8), SPRITESHEET_YPOS(4)}
+	},
+	.color3f = {1.0, 1.0, 1.0}
 };
 
 metasprite_t mspr_quadtiny[3] = {

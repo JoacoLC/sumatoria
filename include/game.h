@@ -12,8 +12,7 @@
 #define SIDEBLOCK2_STARTX 5
 #define SIDEBLOCK2_STARTY PLAYAREA_YSTART
 
-#define ROTATETIME 50
-#define LOCKTIME   1000  
+#define ROTATETIME 50  
 
 #define BLOCK_MAXVAL     3
 #define BLOCK_MAXCHAR    '0' + BLOCK_MAXVAL
@@ -32,13 +31,6 @@ typedef struct {
 } position_t;
 
 typedef struct {
-	int8_t side1x;
-	int8_t side1y;
-	int8_t side2x;
-	int8_t side2y;
-} rotate_state_t;
-
-typedef struct {
     int8_t curr_frame;
     float position_x;
     float position_y;
@@ -53,6 +45,35 @@ typedef struct {
     metasprite_t* msprite_txt; 
 } block_t;
 
+// TODO: Replace block_t by a single 8 bit integer representing the block's type.
+// typedef int8_t block_t
+
+// Block types would be represented as defined by the following enum:
+    // enum {
+    //     // 0-3: Block numbers 0-3
+    //     MINUS_BLOCK = 4,
+    //     FLASHING_BLOCK,
+    //     EMPTY_BLOCK,
+    //     LEFT_BORDER,
+    //     LEFT_CORNER,
+    //     LOW_BORDER,
+    //     RIGHT_CORNER,
+    //     RIGHT_BORDER,
+    //     BLOCKTYPE_AMT
+    // } block_e;
+
+// Then, metasprites and colors in rendering would be chosen
+// from lookup tables that use the block type as an index.
+    // metasprite_t block_sprites[BLOCKTYPE_AMT];
+    // float        block_colors[BLOCKTYPE_AMT][3];
+ 
+// This will only shave off less than a kilobyte of RAM usage
+// if my calculations are correct.
+// It's big benefit will be greater separation between game logic and graphics,
+// facilitating portability as well as the development of a command line version.
+// It may even reduce executable size...? (To be seen)
+
+
 typedef struct {
 	block_t sideblock1;
     block_t centerblock;
@@ -61,8 +82,6 @@ typedef struct {
 	position_t sideblock1_pos;
     position_t centerblock_pos;
     position_t sideblock2_pos;
-
-    rotate_state_t rotation;
 } piece_t;
 
 typedef struct {
@@ -73,8 +92,8 @@ typedef struct {
     int8_t result;
 } operationinfo_t;
 
-#define PLAYAREA_W      9
-#define PLAYAREA_H      11
+#define PLAYAREA_W      10
+#define PLAYAREA_H      12
 
 typedef struct game_s {
     block_t  playarea[PLAYAREA_H][PLAYAREA_W];
@@ -108,7 +127,7 @@ typedef struct game_s {
     // operation is being done, blocks are falling, etc).
     uintptr_t (*state)(struct game_s*);
 
-    operationinfo_t operationinfo[2];
+    operationinfo_t operationinfo[4];
 
     #define QUADTINY_AMT        8
 
@@ -200,11 +219,6 @@ void piece_new(game_t* g) {
     g->piece.centerblock_pos.y = CENTERBLOCK_STARTY;
     g->piece.sideblock2_pos.x  = SIDEBLOCK2_STARTX;
     g->piece.sideblock2_pos.y  = SIDEBLOCK2_STARTY;
-    g->piece.rotation.side1x   = -1;
-    g->piece.rotation.side1y   = 0;
-    g->piece.rotation.side2x   = 1;
-    g->piece.rotation.side2y   = 0;
-
 
     block_makesign(&g->piece.sideblock1);
     block_changeval(&g->piece.centerblock, g->bag[g->curr_piece][0]);
@@ -271,35 +285,6 @@ bool space_tomove(game_t* g, int x, int y) {
     );
 }
 
-bool space_torotate(game_t* g, int leftorright) {
-    if (leftorright == RIGHT) {
-        return block_isempty (
-            g,
-            g->piece.centerblock_pos.x + g->piece.rotation.side1y * -1,
-            g->piece.centerblock_pos.y + g->piece.rotation.side1x
-        )
-        &&
-        block_isempty (
-            g,
-            g->piece.centerblock_pos.x + g->piece.rotation.side2y * -1,
-            g->piece.centerblock_pos.y + g->piece.rotation.side2x
-        );
-    }
-
-    return block_isempty (
-        g,
-        g->piece.centerblock_pos.x + g->piece.rotation.side1y,
-        g->piece.centerblock_pos.y + g->piece.rotation.side1x * -1
-    ) &&
-    block_isempty (
-        g,
-        g->piece.centerblock_pos.x + g->piece.rotation.side2y,
-        g->piece.centerblock_pos.y + g->piece.rotation.side2x * -1
-    );
-
-}
-
-
 bool is_number(game_t* g, int x, int y) {
     return g->playarea[y][x].visual >= '0' && g->playarea[y][x].visual <= BLOCK_MAXCHAR;
 }
@@ -310,28 +295,32 @@ bool is_sign(game_t* g, int x, int y) {
 }
 
 #define PLAYFIELD_RAISE         40
-#define DIFFICULTY_INCREASE     4
-#define DIFFICULTY_INCREASE_MAX 48
+#define DIFFICULTY_INCREASE     8
+#define DIFFICULTY_INCREASE_MAX 16
 #define DIFFICULTY_DECREASE     1000
 #define FALLSPEED_MIN           200
 #define FALLSPEED_MAX           2500
+#define LOCKTIME                1000
 
 void next_level(game_t* g) {
-    if (g->level < 254) {
+    g->fall_speed -= g->fall_sub;
+
+    if (g->level < 255) {
         g->level++;
 
+        if (g->fall_sub < g->level * 2) g->fall_sub += 4; 
+        
         // Give players a break every few levels,
         // decreasing difficulty instead of increasing it.
-        if (g->level % 64 == 63) {
-            g->fall_speed += DIFFICULTY_DECREASE;
-            g->fall_sub   -= g->fall_sub / 2;
-        } else {
-            if (g->fall_sub < DIFFICULTY_INCREASE_MAX) g->fall_sub += DIFFICULTY_INCREASE;
-            else g->fall_sub = DIFFICULTY_INCREASE_MAX;
-        }
-        if (g->fall_speed < FALLSPEED_MIN) g->fall_speed = FALLSPEED_MIN;
-    } else { // After level 255, enter hardcore mode. There's no cap on speed, and eventually lock time starts to decrease as well.
+        if (g->level % 64 == 63) g->fall_speed += DIFFICULTY_DECREASE;
 
+        // Don't go below a minimum fall speed before level 255.
+        if (g->fall_speed < FALLSPEED_MIN) g->fall_speed = FALLSPEED_MIN;
+    } else {
+        // At level 255, enter hardcore mode.
+        // There's no cap on speed, and eventually
+        // lock time starts to decrease as well.
+        
         if (g->fall_speed < 0) {
             g->fall_speed = 0;
 
@@ -340,17 +329,11 @@ void next_level(game_t* g) {
         }
     }
 
-    g->fall_speed -= g->fall_sub;
-    
-    if (g->fall_speed > FALLSPEED_MAX) {
-        g->fall_speed = FALLSPEED_MAX;
-    }
-
-    // #ifdef DEBUG
-    // clear_buf();
-    // printf("Level: %d\n", g->level);
-    // printf("Fall speed: %d\n", g->fall_speed);
-    // #endif // DEBUG
+    #ifdef DEBUG
+    clear_buf();
+    printf("Level: %d\n", g->level);
+    printf("Fall speed: %d\n", g->fall_speed);
+    #endif // DEBUG
 }
 
 void score_init() {

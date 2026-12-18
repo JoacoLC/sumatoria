@@ -53,6 +53,8 @@
 
   * ~~Inglés~~
   * ~~Español~~
+* ~~Mejorar animación de operación para que no sea tan confusa y medio que rompa todo~~
+* ~~Agregar soporte para hasta 4 operaciones simultáneas~~
 * Solucionar input lag en PC de la Casita
 
   * Probar 3 versiones anteriores y ver cuándo apareció el problema
@@ -67,8 +69,6 @@
   * Vsync
   * Tamaño de la ventana (y consecuentemente, resolución)
 * Que se guarden los cambios a las opciones
-* Que las pantallas de título y game over usen un menú
-* Que el - en los menúes parpadee
 * Retoques gráficos
 
   * ~~Fondo piola~~

@@ -1,9 +1,10 @@
 #ifndef SOUND_H_INCLUDED
 #define SOUND_H_INCLUDED
 
-#define DEFAULT_MUSIC_VOLUME  0
-#define DEFAULT_SFX_VOLUME   -50
+#define DEFAULT_MUSIC_VOLUME -300
+#define DEFAULT_SFX_VOLUME    0
 
+#define VOLUME_MODIFY         500
 
 void sound_init();
 void music_play(uint32_t position);

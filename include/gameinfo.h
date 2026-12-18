@@ -3,8 +3,8 @@
 
 #define GAMENAME   "SUMATORIA"
 
-#define WIN_WIDTH   580
-#define WIN_HEIGHT  720
+#define WIN_WIDTH   640
+#define WIN_HEIGHT  832                   
 
 #define CMD_WIDTH   320
 #define CMD_HEIGHT  240

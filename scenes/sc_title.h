@@ -24,7 +24,7 @@ void sc_title() {
         render_clear();
         text_size = CELL_SIZE;
         text_spacingx = CELL_SIZE;
-        text_render(-CELL_SIZE, CELL_SIZE / 2, languages[curr_language].title);
+        text_render(languages[curr_language].title_centeredpos, CELL_SIZE / 2, languages[curr_language].title);
         text_size     = CELL_SIZE / 2;
         text_spacingx = CELL_SIZE / 3;
         if (prompt_on) { 

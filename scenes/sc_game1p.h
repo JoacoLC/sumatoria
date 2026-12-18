@@ -134,9 +134,11 @@ static uintptr_t piece_fall(game_t* g) {
 }
 
 static uintptr_t operation_calc(game_t* g) {
+    for (uint8_t i = 0; i < g->operations_done; i++) {
+        g->operationinfo[i].result = BLOCK_MAXVAL;
+    }
+
     g->operations_done = 0;
-    g->operationinfo[0].result = BLOCK_MAXVAL;
-    g->operationinfo[1].result = BLOCK_MAXVAL;
 
     for (uint8_t y = PLAYAREA_YSTART; y <= PLAYAREA_YEND; y++) for (uint8_t x = PLAYAREA_XSTART; x <= PLAYAREA_XEND; x++) { // Operation.
         if(!(is_number(g, x, y))) continue;
@@ -156,6 +158,7 @@ static uintptr_t operation_calc(game_t* g) {
         g->operationinfo[g->operations_done].startpos.x = x;
         g->operationinfo[g->operations_done].startpos.y = y;
 
+        // TODO: Make this bullshit readable.
         if (g->playarea[y][x].val <= g->playarea[g->operationinfo[g->operations_done].endpos.y][g->operationinfo[g->operations_done].endpos.x].val) {
             g->operationinfo[g->operations_done].result = g->playarea[g->operationinfo[g->operations_done].endpos.y][g->operationinfo[g->operations_done].endpos.x].val - g->playarea[y][x].val;
         } else g->operationinfo[g->operations_done].result = g->playarea[y][x].val - g->playarea[g->operationinfo[g->operations_done].endpos.y][g->operationinfo[g->operations_done].endpos.x].val;
@@ -176,7 +179,7 @@ static uintptr_t operation_calc(game_t* g) {
     }
 
     if (g->operations_done > 0) {
-        timer_set(TIMER_P1CLEARNUM, OPERATIONSPEED);
+        timer_set(TIMER_P1NUMBERSFLASH, OPERATIONSPEED);
         return (uintptr_t)&operation_anim;
     }
     timer_set(TIMER_P1BLOCKFALL, BLOCKFALLSPEED);
@@ -184,32 +187,36 @@ static uintptr_t operation_calc(game_t* g) {
 }
 
 static uintptr_t operation_anim(game_t* g) {
-    if (timers[TIMER_P1CLEARNUM]) {
+    if (timers[TIMER_P1NUMBERSFLASH]) {
         sfx_play(SFX_OPERATION, SONG_LENGTH_MS(1));
         for (int i = 0; i < g->operations_done; i++) {
-            g->playarea[g->operationinfo[i].signpos.y][g->operationinfo[i].signpos.x] = g->playarea[g->operationinfo[i].startpos.y][g->operationinfo[i].startpos.x];
-            block_clear(&g->playarea[g->operationinfo[i].startpos.y][g->operationinfo[i].startpos.x]);
+            g->playarea[g->operationinfo[i].startpos.y][g->operationinfo[i].startpos.x].msprite = &mspr_quadwhite;
+            g->playarea[g->operationinfo[i].endpos.y][g->operationinfo[i].endpos.x].msprite = &mspr_quadwhite;
         }   
-        timer_kill(TIMER_P1CLEARNUM);
-        timer_set(TIMER_P1CLEARSIGN, OPERATIONSPEED);
+        timer_kill(TIMER_P1NUMBERSFLASH);
+        timer_set(TIMER_P1SIGNFLASH, OPERATIONSPEED);
         return (uintptr_t)&operation_anim;
-    } else if (timers[TIMER_P1CLEARSIGN]) {
-        uintptr_t retval = (uintptr_t)&blocks_fall;
-
-        for (int i = 0; i < g->operations_done; i++) {
-            block_changeval (
-                &g->playarea[g->operationinfo[i].endpos.y][g->operationinfo[i].endpos.x],
-                g->operationinfo[i].result
-            );
-            block_clear(&g->playarea[g->operationinfo[i].signpos.y][g->operationinfo[i].signpos.x]);
-                    timer_kill(TIMER_P1CLEARSIGN);
-            if (g->operationinfo[i].result == 0) {
-                timer_set(TIMER_P1REMOVEZERO, OPERATIONSPEED * 2);
-                retval = (uintptr_t)&explosion_anim;
-            }
+    } else if (timers[TIMER_P1SIGNFLASH]) {
+        for (uint8_t i = 0; i < g->operations_done; i++) {
+            g->playarea[g->operationinfo[i].startpos.y][g->operationinfo[i].startpos.x].msprite = &mspr_quadnumber;
+            g->playarea[g->operationinfo[i].endpos.y][g->operationinfo[i].endpos.x].msprite     = &mspr_quadnumber;
+            g->playarea[g->operationinfo[i].signpos.y][g->operationinfo[i].signpos.x].msprite   = &mspr_quadwhite;
         }
 
-        return retval;
+        timer_kill(TIMER_P1SIGNFLASH);
+        timer_set(TIMER_P1SHOWRESULT, OPERATIONSPEED);
+    } else if (timers[TIMER_P1SHOWRESULT]) {
+        for (int i = 0; i < g->operations_done; i++) {
+            block_changeval (
+                &g->playarea[g->operationinfo[i].signpos.y][g->operationinfo[i].signpos.x],
+                g->operationinfo[i].result
+            );
+            block_clear(&g->playarea[g->operationinfo[i].startpos.y][g->operationinfo[i].startpos.x]);
+            block_clear(&g->playarea[g->operationinfo[i].endpos.y][g->operationinfo[i].endpos.x]);
+        }
+        timer_kill(TIMER_P1SHOWRESULT);
+        timer_set(TIMER_P1REMOVEZERO, OPERATIONSPEED * 2);
+        return (uintptr_t)&explosion_anim;
     }
 
     return (uintptr_t)&operation_anim;
@@ -220,8 +227,9 @@ static uintptr_t explosion_anim(game_t* g) {
     #define EXPLOSIONSPEED 200
 
     if (timers[TIMER_P1REMOVEZERO]) {
-        for (int i = 0; i < g->operations_done; i++) if (g->operationinfo[i].result == 0) {
-            block_clear(&g->playarea[g->operationinfo[i].endpos.y][g->operationinfo[i].endpos.x]);
+        for (int i = 0; i < g->operations_done; i++) if (g->operationinfo[i].result == 0){
+            block_clear(&g->playarea[g->operationinfo[i].signpos.y][g->operationinfo[i].signpos.x]);
+            sfx_play(SFX_EXPLOSION, SONG_LENGTH_MS(1));
         }
         timer_kill(TIMER_P1REMOVEZERO);
         timer_set(TIMER_P1EXPLOSIONFALL, EXPLOSIONSPEED / 75);
@@ -232,14 +240,12 @@ static uintptr_t explosion_anim(game_t* g) {
         for (uint8_t i = 0; i < QUADTINY_AMT; i++) {
             if (i >= QUADTINY_AMT / 2) j = 1;
             if (g->operationinfo[j].result != 0) continue;
-            g->quadtiny[i].position_x = g->operationinfo[j].endpos.x * CELL_SIZE + randint() % CELL_SIZE / 2;
-            g->quadtiny[i].position_y = g->operationinfo[j].endpos.y * CELL_SIZE + randint() % CELL_SIZE / 2;
+            g->quadtiny[i].position_x = g->operationinfo[j].signpos.x * CELL_SIZE + randint() % CELL_SIZE / 2;
+            g->quadtiny[i].position_y = g->operationinfo[j].signpos.y * CELL_SIZE + randint() % CELL_SIZE / 2;
             g->quadtiny[i].vspeed     = -32;
             g->quadtiny[i].hspeed     = -64 + randint() % 64;
             g->quadtiny[i].curr_frame = 0;
         }
-
-        sfx_play(SFX_EXPLOSION, SONG_LENGTH_MS(1));
     }
 
     if (timers[TIMER_P1EXPLOSIONFALL]) {

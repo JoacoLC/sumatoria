@@ -215,14 +215,14 @@ void menu_gotosound() {
 
 void menu_musicvolume() {
     music_getvolume();
-    if      (INP_P1_LEFT_PRESSED)  music_setvolume(music_volume - 50);
-    else if (INP_P1_RIGHT_PRESSED) music_setvolume(music_volume + 50);
+    if      (INP_P1_LEFT_PRESSED)  music_setvolume(music_volume - VOLUME_MODIFY);
+    else if (INP_P1_RIGHT_PRESSED) music_setvolume(music_volume + VOLUME_MODIFY);
 }
 
 void menu_sfxvolume() {
     sfx_getvolume();
-    if      (INP_P1_LEFT_PRESSED) sfx_setvolume(sfx_volume - 250);
-    else if (INP_P1_RIGHT_PRESSED) sfx_setvolume(sfx_volume + 250);
+    if      (INP_P1_LEFT_PRESSED) sfx_setvolume(sfx_volume - VOLUME_MODIFY);
+    else if (INP_P1_RIGHT_PRESSED) sfx_setvolume(sfx_volume + VOLUME_MODIFY);
 }
 
 void menu_gotocontrols() {

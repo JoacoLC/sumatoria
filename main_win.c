@@ -214,17 +214,18 @@ void sound_init() {
     );
     memcpy(sfx_bufstart, audio_buffer, PATTERN_BYTES * 8);
     IDirectSoundBuffer_Unlock(sfx_buffer, &sfx_bufstart, sfx_bufsize, NULL, 0);
-    #ifdef DEBUG
-        if (!sfx_setvolume(DEFAULT_SFX_VOLUME)) {
-            MessageBox(win_handle, "Couldn't change volume!", noooo, MB_OK);
-        }
-    #else
-        sfx_setvolume(DEFAULT_SFX_VOLUME);
-    #endif // DEBUG
 
     IDirectSound_CreateSoundBuffer(direct_sound, &musicbuf_description, &music_buffer, NULL);
 
     CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)sound_proc, NULL, 0, NULL);
+
+    #ifdef DEBUG
+        if (!music_setvolume(DEFAULT_MUSIC_VOLUME)) {
+            MessageBox(win_handle, "Couldn't change volume!", noooo, MB_OK);
+        }
+    #else
+        music_setvolume(DEFAULT_MUSIC_VOLUME);
+    #endif // DEBUG
     
     for (int8_t i = 0; i < 2; i++) {
         text_render(0, CELL_SIZE * 2, languages[curr_language].bops_ok);

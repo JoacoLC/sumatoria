@@ -83,6 +83,7 @@ extern metasprite_t mspr_dot;
 extern metasprite_t mspr_quadnumber;
 extern metasprite_t mspr_quadsign;
 extern metasprite_t mspr_quadempty;
+extern metasprite_t mspr_quadwhite;
 extern metasprite_t mspr_leftborder;
 extern metasprite_t mspr_rightborder;
 extern metasprite_t mspr_leftcorner;
