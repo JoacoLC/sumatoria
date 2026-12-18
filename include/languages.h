@@ -1,20 +1,29 @@
-typedef struct {
+float text_centeredposition(char*);
+void  init_centeredpositions();
+
+typedef struct { // Contains all of the strings needed in a language.
     char* ram_ok;
     char* grafix_ok;
     char* bops_ok;
 
     char* title;
+    float title_centeredpos;
     char* title_prompt;
+    float titleprompt_centeredpos;
     char* subtitle;
 
     char* score;
     char* hiscore;
     
     char* next;
+    float next_centeredpos;
 
     char* too_bad;
+    float toobad_centeredpos;
     char* retry;
+    float retry_centeredpos;
     char* back_title;
+    float backtitle_centeredpos;
 
     char* resume;
     char* controls;

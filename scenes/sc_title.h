@@ -27,7 +27,13 @@ void sc_title() {
         text_render(-CELL_SIZE, CELL_SIZE / 2, languages[curr_language].title);
         text_size     = CELL_SIZE / 2;
         text_spacingx = CELL_SIZE / 3;
-        if (prompt_on) text_render(text_centeredposition(languages[curr_language].title_prompt), CELL_SIZE * 2.5, languages[curr_language].title_prompt);
+        if (prompt_on) { 
+            text_render (
+                languages[curr_language].titleprompt_centeredpos,
+                CELL_SIZE * 2.5,
+                languages[curr_language].title_prompt
+            );
+        }
         text_render(0, CELL_SIZE * 4, languages[curr_language].hiscore);
         number_render(0, CELL_SIZE * 5, SCORE_LENGTH, hi_score);
         text_render(0, CELL_SIZE * 7, languages[curr_language].subtitle);

@@ -16,9 +16,9 @@
 #include <mmsystem.h>
 #include <dsound.h>
 #include <xinput.h>
+#include "gameinfo.h"
 #include "languages.h"
 #include "messagebox.h"
-#include "gameinfo.h"
 #include "timer.h"
 #include "input.h"
 #include "print.h"
@@ -73,6 +73,7 @@ int WINAPI WinMain(HINSTANCE currinst_hnd, HINSTANCE previnst_hnd, PSTR cmd_args
 
     scorefile = fopen("hiscore", "r+");
 
+    init_centeredpositions();
     graphics_init();
     seed_set();
     score_init();

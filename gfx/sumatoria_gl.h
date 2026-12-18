@@ -124,6 +124,8 @@ void graphics_init() {
 	printf("Spritesheet size is:                    %dx%d\n", width, height);
 	printf("Max texture size on this graphics card: %d\n", max_tex_size);
 	#endif // DEBUG
+
+	text_spacingx = CELL_SIZE / 3;
     for (int8_t i = 0; i < 2; i++) {
         text_render(0, CELL_SIZE, languages[curr_language].grafix_ok);
         render();
@@ -201,8 +203,26 @@ void text_render(float x, float y, const char* text, ...) {
 	va_end(args);
 }
 
+// Defined in languages.h.
 float text_centeredposition(char* text) {
 	return WIN_WIDTH / 2 - (lstrlen(text) * text_spacingx) / 2 - text_spacingx;
+}
+
+// Also defined in languages.h. :P
+void init_centeredpositions() {
+    for (int8_t i = 0; i < 2; i++) {
+        text_size = CELL_SIZE;
+        text_spacingx = CELL_SIZE;
+        languages[i].title_centeredpos = text_centeredposition(languages[i].title);
+        languages[i].toobad_centeredpos = text_centeredposition(languages[i].too_bad);
+        text_size     = CELL_SIZE / 2;
+        text_spacingx = CELL_SIZE / 3;
+        languages[i].titleprompt_centeredpos = text_centeredposition(languages[i].title_prompt);
+        languages[i].retry_centeredpos = text_centeredposition(languages[i].retry);
+        languages[i].backtitle_centeredpos = text_centeredposition(languages[i].back_title);
+		text_spacingx = CELL_SIZE / 2;
+        languages[i].next_centeredpos = text_centeredposition(languages[i].next);
+    }
 }
 
 void number_render(float x, float y, int length, int number) {

@@ -11,11 +11,11 @@ void sc_gameover() {
 	render_clear();
 	text_size = CELL_SIZE;
 	text_spacingx = CELL_SIZE;
-	text_render(text_centeredposition(languages[curr_language].too_bad), 0, languages[curr_language].too_bad);
+	text_render(languages[curr_language].toobad_centeredpos, 0, languages[curr_language].too_bad);
 	text_size = CELL_SIZE / 2;
 	text_spacingx = CELL_SIZE / 3;
-	text_render(text_centeredposition(languages[curr_language].retry), CELL_SIZE * 3, languages[curr_language].retry);
-	text_render(text_centeredposition(languages[curr_language].back_title), CELL_SIZE * 4, languages[curr_language].back_title);
+	text_render(languages[curr_language].retry_centeredpos, CELL_SIZE * 3, languages[curr_language].retry);
+	text_render(languages[curr_language].backtitle_centeredpos, CELL_SIZE * 4, languages[curr_language].back_title);
 	text_render(0, CELL_SIZE * 6, languages[curr_language].score);
 	number_render(0, CELL_SIZE * 7, SCORE_LENGTH, score);
 	text_render(0, CELL_SIZE * 8, languages[curr_language].hiscore);

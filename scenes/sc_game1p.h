@@ -403,8 +403,7 @@ static void game_render(game_t* g) {
     }
 
     text_spacingy = CELL_SIZE / 4;
-    // Next piece text must be centered.
-    text_render(text_centeredposition(languages[curr_language].next), 0, languages[curr_language].next);  
+    text_render(languages[curr_language].next_centeredpos, 0, languages[curr_language].next);  
     text_spacingy = CELL_SIZE / 2;
     number_render(CELL_SIZE / 4, (PLAYAREA_H - 1) * CELL_SIZE, SCORE_LENGTH, score);
 
